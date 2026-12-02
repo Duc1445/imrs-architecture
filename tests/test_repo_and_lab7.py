@@ -11,8 +11,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 EXCLUDED_MD_DIRS = {
     ".agents",
+    ".worktrees",
     "_archive",
     "ArchitectureStudio1",
+    "SUBMISSION",
     "tests",
     ".git",
     "node_modules",
@@ -170,6 +172,30 @@ class TestDocsSad(unittest.TestCase):
             "docs/SAD.md must have 0 [CẦN BỔ SUNG placeholders",
         )
 
+    def test_sad_and_adr0004_sandbox_and_ks_drift_synchronized(self) -> None:
+        self.assertTrue(self.sad_path.is_file(), "docs/SAD.md must exist")
+        adr4_path = REPO_ROOT / "adr" / "0004-guardrails-cho-he-da-tac-nhan.md"
+        self.assertTrue(adr4_path.is_file(), "adr/0004 must exist")
+        adr4_text = adr4_path.read_text(encoding="utf-8")
+
+        for doc_name, content in (("docs/SAD.md", self.sad_text), ("adr/0004", adr4_text)):
+            self.assertRegex(
+                content,
+                re.compile(r"(USER\s+sandbox|--user\s+sandbox)", re.IGNORECASE),
+                f"{doc_name} must reference non-root sandbox user",
+            )
+            self.assertIn("--cpus=0.5", content, f"{doc_name} must specify --cpus=0.5")
+            self.assertIn("--memory=256m", content, f"{doc_name} must specify --memory=256m")
+            self.assertNotIn("--user nobody", content, f"{doc_name} must not contain stale --user nobody")
+            self.assertNotIn("USER nobody", content, f"{doc_name} must not contain stale USER nobody")
+            self.assertNotIn("--cpus=1.0", content, f"{doc_name} must not contain stale --cpus=1.0")
+            self.assertNotIn("--memory=512m", content, f"{doc_name} must not contain stale --memory=512m")
+
+        self.assertIn("0.0833", self.sad_text, "docs/SAD.md Appendix A must match simulate_ks_drift.py d_stat=0.0833")
+        self.assertIn("1.0000", self.sad_text, "docs/SAD.md Appendix A must match simulate_ks_drift.py d_stat=1.0000")
+        self.assertNotIn("0.0520", self.sad_text, "docs/SAD.md must not retain fabricated d_stat 0.0520")
+        self.assertNotIn("0.3480", self.sad_text, "docs/SAD.md must not retain fabricated d_stat 0.3480")
+
 
 class TestLab7AndAiLog(unittest.TestCase):
     """(2) LAB7 deliverables and AI_LOG.md reflection."""
@@ -182,6 +208,8 @@ class TestLab7AndAiLog(unittest.TestCase):
             REPO_ROOT / "LAB7" / "diagrams" / "puml" / "llmops_lifecycle.puml",
             REPO_ROOT / "LAB7" / "diagrams" / "png" / "llmops_lifecycle.png",
             REPO_ROOT / "LAB7" / "diagrams" / "svg" / "llmops_lifecycle.svg",
+            REPO_ROOT / "LAB7" / "diagrams" / "figma_c4_llmops.png",
+            REPO_ROOT / "LAB7" / "diagrams" / "figma_c4_llmops.svg",
             REPO_ROOT / "LAB7" / "scripts" / "simulate_ks_drift.py",
         ]
         for path in required:
@@ -189,6 +217,7 @@ class TestLab7AndAiLog(unittest.TestCase):
                 path.is_file() and path.stat().st_size > 0,
                 f"Missing or empty LAB7 deliverable: {path.relative_to(REPO_ROOT)}",
             )
+        ET.parse(REPO_ROOT / "LAB7" / "diagrams" / "figma_c4_llmops.svg")
 
     def test_ai_log_has_l7_entries_and_reflection(self) -> None:
         ai_log = REPO_ROOT / "AI_LOG.md"

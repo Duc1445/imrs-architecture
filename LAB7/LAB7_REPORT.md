@@ -34,7 +34,7 @@ Khung nhìn LLMOps được thiết kế theo vòng đời khép kín hoàn toà
 
 ![Kiến trúc Khép kín LLMOps Figma](./diagrams/figma_c4_llmops.png)
 
-- **Mã nguồn & Ảnh sơ đồ:** [`llmops_lifecycle.puml`](./diagrams/puml/llmops_lifecycle.puml) | **Vector SVG (PlantUML):** [`llmops_lifecycle.svg`](./diagrams/svg/llmops_lifecycle.svg) | **Vector SVG (Figma C4):** [`figma_c4_llmops.svg`](./diagrams/svg/figma_c4_llmops.svg) | **PNG Figma:** [`figma_c4_llmops.png`](./diagrams/figma_c4_llmops.png)
+- **Mã nguồn & Ảnh sơ đồ:** [`llmops_lifecycle.puml`](./diagrams/puml/llmops_lifecycle.puml) | **Vector SVG (PlantUML):** [`llmops_lifecycle.svg`](./diagrams/svg/llmops_lifecycle.svg) | **Vector SVG (Figma C4):** [`figma_c4_llmops.svg`](./diagrams/figma_c4_llmops.svg) | **PNG Figma:** [`figma_c4_llmops.png`](./diagrams/figma_c4_llmops.png)
 
 ### 2.1. Các thành phần và ngưỡng kiểm soát chính
 
