@@ -4,6 +4,7 @@
 title Hệ thống Bệnh án Thông minh (IMRS) - Sơ đồ Ngữ cảnh C4 Level 1
 
 Person(doctor, "Bác sĩ / Nhân viên Y tế", "Thực hiện thăm khám, nhập liệu giọng nói, tra cứu phác đồ và quản lý bệnh án.")
+Person(patient, "Bệnh nhân", "Tra cứu tóm tắt hồ sơ khám bệnh đã ẩn danh PII và lịch tái khám qua cổng nội bộ.")
 Person(admin, "Quản trị viên An ninh", "Giám sát nhật ký kiểm toán AI, cấu hình hạn ngạch và phân quyền.")
 
 Enterprise_Boundary(hospital, "Ranh giới Mạng Nội bộ Bệnh viện (Air-Gapped - Ràng buộc TC-02)") {
@@ -15,10 +16,11 @@ Enterprise_Boundary(hospital, "Ranh giới Mạng Nội bộ Bệnh viện (Air-
 System_Ext(internet, "Dịch vụ Đám mây Công cộng (OpenAI, AWS)", "BỊ CẤM KẾT NỐI TUYỆT ĐỐI theo ràng buộc an toàn dữ liệu y tế TC-02.")
 
 Rel(doctor, imrs, "Tra cứu phác đồ, tải ghi âm, xem bệnh án", "HTTPS / Web GUI")
+Rel(patient, imrs, "Xem tóm tắt bệnh án được cấp phép", "HTTPS / Patient Portal")
 Rel(admin, imrs, "Giám sát an toàn, kiểm toán vi phạm PII", "HTTPS / Security Dashboard")
 Rel(imrs, his, "Xác thực danh tính & đồng bộ dữ liệu bệnh án", "HL7 FHIR / REST API")
 Rel(imrs, clinical_kb, "Đồng bộ phác đồ nội bộ định kỳ", "Local File Sync / SMB")
-Rel_Back_Neighbor(imrs, internet, "TƯỜNG LỬA CHẶN 100% MỌI TRUY CẬP RA INTERNET", "Firewall Blocked (0 outbound)")
+Rel_Neighbor(imrs, internet, "CHẶN 100% MỌI KẾT NỐI OUTBOUND RA INTERNET", "Firewall Blocked (0 outbound)")
 
 SHOW_LEGEND()
 @enduml

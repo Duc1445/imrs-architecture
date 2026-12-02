@@ -29,6 +29,7 @@ package "Luồng truy vấn lâm sàng thời gian thực (Real-time Clinical Qu
   [ResponseCache\n(Redis 7 LRU Cache)] as Cache #FCF3CF
   [QueryOrchestrator\n(FastAPI / LangChain Core)] as Orchestrator #EDBB99
   [EmbeddingService\n(Query Vectorizer)] as EmbedQuery
+  [VectorDBConnector\n(Metadata Pre-Filter & gRPC Client)] as VectorConn #D5F5E3
   database "Qdrant 1.9 Vector Store\n(Payload Filtered HNSW)" as QdrantQuery #D5F5E3
   [PIIRedactor\n(Bảo vệ PII trước LLM)] as PIIRedactor #F5B7B1
   [PromptBuilder\n(Context + Safety Instructions)] as PromptBuilder
@@ -46,8 +47,10 @@ package "Luồng truy vấn lâm sàng thời gian thực (Real-time Clinical Qu
   Orchestrator -right-> EmbedQuery : "[5] Sinh vector câu hỏi 768d\n(Local PyTorch C++ API)"
   EmbedQuery -left-> Orchestrator : "Vector câu hỏi chuẩn hóa L2"
   
-  Orchestrator -down-> QdrantQuery : "[6] Tìm kiếm Cosine Top-k=5\nPre-filter: allowed_role IN role\n(gRPC Port 6334)"
-  QdrantQuery -up-> Orchestrator : "Top-5 Chunks được cấp phép\n+ Metadata số tài liệu"
+  Orchestrator -down-> VectorConn : "[6a] Truyền Vector 768d + Filter\n(allowed_role IN role)"
+  VectorConn -down-> QdrantQuery : "[6b] Tìm kiếm Cosine Top-k=5\nPre-filter Payload HNSW (gRPC 6334)"
+  QdrantQuery -up-> VectorConn : "Top-5 Chunks được cấp phép\n+ Metadata số tài liệu"
+  VectorConn -up-> Orchestrator : "Trả về ngữ cảnh đã kiểm duyệt RBAC"
   
   Orchestrator -right-> PIIRedactor : "[7] Lọc và che giấu PII trong ngữ cảnh\n(Regex + BioBERT Presidio)"
   PIIRedactor -right-> PromptBuilder : "[8] Ghép Context sạch + System Prompt"

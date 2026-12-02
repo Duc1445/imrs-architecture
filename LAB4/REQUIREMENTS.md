@@ -1,4 +1,5 @@
 # YÊU CẦU THỰC HÀNH LAB 4 (REQUIREMENTS)
+
 **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế phần mềm (Tích hợp AI/ML)  
 **Học phần:** Lab 4: AI-Assisted Analysis & Design — Thiết kế Phân hệ Tra cứu Tri thức RAG & Ghi Quyết định Kiến trúc (ADR)  
 **Hệ thống mục tiêu:** Intelligent Medical Record System (IMRS)  
@@ -7,6 +8,7 @@
 ---
 
 ## 1. MỤC TIÊU HỌC TẬP & THỜI LƯỢNG
+
 - **Thời lượng:** 4 Giờ.
 - **Chuẩn đầu ra (CLO Mapped):** CLO.3, CLO.5.
   - Sử dụng công cụ AI để phân tích yêu cầu và xác định kiến trúc driver cho phân hệ AI.
@@ -18,6 +20,7 @@
 ---
 
 ## 2. DANH SÁCH NHIỆM VỤ THỰC HÀNH (CHECKLIST)
+
 - [x] **Nhiệm vụ 1: Dùng AI phân tích yêu cầu & xác định Architectural Drivers cho phân hệ RAG**
   - [x] Chuẩn bị `context-pack.md` (tối đa 1 trang) tóm tắt IMRS, ràng buộc và ASR từ Lab 1.
   - [x] Lập bảng Architectural Drivers tối thiểu 8 dòng, chia 3 nhóm (chức năng, chất lượng, ràng buộc) với cột Nguồn (AI giữ nguyên, AI sửa, SV bổ sung).
@@ -43,22 +46,24 @@
 ---
 
 ## 3. SẢN PHẨM BÀN GIAO (DELIVERABLES)
-1. [`LAB4/LAB4_RAG_DESIGN.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB4/LAB4_RAG_DESIGN.md): Báo cáo thiết kế kỹ thuật RAG hoàn chỉnh theo Rubric.
+
+1. [`LAB4/LAB4_RAG_DESIGN.md`](LAB4_RAG_DESIGN.md): Báo cáo thiết kế kỹ thuật RAG hoàn chỉnh theo Rubric.
 2. Hai tệp ADR chuẩn:
-   - [`adr/0001-chon-vector-store.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/adr/0001-chon-vector-store.md)
-   - [`adr/0002-co-che-phan-quyen-truy-xuat.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/adr/0002-co-che-phan-quyen-truy-xuat.md)
-3. Cập nhật [`AI_LOG.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/AI_LOG.md) với 5 mục chi tiết cho Lab 4 (`L4-01` đến `L4-05`).
-4. Script kiểm chứng PoC: [`LAB4/scripts/simulate_rag_verifier.py`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB4/scripts/simulate_rag_verifier.py).
+   - [`adr/0001-chon-vector-store.md`](../adr/0001-chon-vector-store.md)
+   - [`adr/0002-co-che-phan-quyen-truy-xuat.md`](../adr/0002-co-che-phan-quyen-truy-xuat.md)
+3. Cập nhật [`AI_LOG.md`](../AI_LOG.md) với 5 mục chi tiết cho Lab 4 (`L4-01` đến `L4-05`).
+4. Script kiểm chứng PoC: [`LAB4/scripts/simulate_rag_verifier.py`](scripts/simulate_rag_verifier.py).
 5. Mã nguồn sơ đồ và hình ảnh kết xuất trong `LAB4/diagrams/`:
    - `rag_flowchart.puml` / `.png` / `.svg`
    - `rag_sequence.puml` / `.png` / `.svg`
-6. [`LAB4/REVIEW.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB4/REVIEW.md): Báo cáo tự chấm 100/100đ.
+6. [`LAB4/REVIEW.md`](REVIEW.md): Báo cáo tự chấm 100/100đ.
 
 ---
 
 ## 4. TIÊU CHÍ CHẤM ĐIỂM (GRADING RUBRIC - THANG ĐIỂM 100)
+
 | Tiêu chí đánh giá | Điểm | Trạng thái | Minh chứng thực hiện |
-|:---|:---:|:---:|:---|
+| :--- | :---: | :---: | :--- |
 | **Phân tích drivers đầy đủ, truy vết được về Lab 1** | **20đ** | 20 / 20 | Đủ 3 nhóm driver, có cột Nguồn minh bạch, khớp 100% số liệu Lab 1, không tự bịa số liệu. |
 | **So sánh phương án và kiểm chứng khẳng định của AI** | **25đ** | 25 / 25 | Tiêu chí gắn với ASR; có 3 kiểm chứng tài liệu chính thức; chỉ ra hạn chế PII của AI; giải thích thấu đáo Pre-filter vs Post-filter. |
 | **Sơ đồ kiến trúc RAG chính xác, nhất quán** | **25đ** | 25 / 25 | Sơ đồ luồng và Sequence diagram đủ thành phần, nhãn giao thức, nhất quán tên Lab 2-3, có bảng rà soát sửa lỗi AI. |

@@ -1,4 +1,5 @@
 # YÊU CẦU THỰC HÀNH LAB 1 (REQUIREMENTS)
+
 **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế phần mềm (Tích hợp AI/ML)  
 **Học phần:** Lab 1: Eliciting Architectural Drivers & Writing Concrete ASR Scenarios  
 **Hệ thống mục tiêu:** Intelligent Medical Record System (IMRS)  
@@ -6,6 +7,7 @@
 ---
 
 ## 1. MỤC TIÊU HỌC TẬP & THỜI LƯỢNG
+
 - **Thời lượng:** 4 Giờ.
 - **Chuẩn đầu ra (CLO Mapped):** CLO.1, CLO.2.
   - Phân biệt rõ yêu cầu chức năng (Functional Requirements) và yêu cầu phi chức năng (Architectural Drivers).
@@ -15,6 +17,7 @@
 ---
 
 ## 2. DANH SÁCH NHIỆM VỤ THỰC HÀNH (CHECKLIST)
+
 - [x] **Nhiệm vụ 1: Phân tích Ràng buộc (Constraints Analysis)**
   - [x] Phân loại chính xác Technical Constraints (Hạ tầng 1 GPU RTX 4090 24GB VRAM, Dữ liệu bệnh nhân tuyệt đối cấm ra Internet - Air-gapped, Hệ sinh thái mã nguồn mở).
   - [x] Phân loại chính xác Business Constraints (Ngân sách tối đa 15.000 USD, Tiến độ hoàn thành & kiểm thử lâm sàng trong 4 tháng).
@@ -30,10 +33,11 @@
 ---
 
 ## 3. SẢN PHẨM BÀN GIAO (DELIVERABLES)
-1. [`LAB1_REPORT.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB1/LAB1_REPORT.md): Báo cáo Markdown chính thức chứa bảng phân tích ràng buộc, bảng đặc tả 3 kịch bản ASR, và sơ đồ ngữ cảnh C4 Level 1.
-2. [`diagrams/puml/system_context.puml`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB1/diagrams/puml/system_context.puml): Mã nguồn C4-PlantUML của System Context.
-3. [`diagrams/png/System_Context_C4_Official.png`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB1/diagrams/png/System_Context_C4_Official.png): Ảnh render độ phân giải cao của System Context.
-4. [`assets/L1_NGUYENTANDUC_6669.pdf`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB1/assets/L1_NGUYENTANDUC_6669.pdf) & [`assets/L1_NGUYENTANDUC_6669.docx`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB1/assets/L1_NGUYENTANDUC_6669.docx): Bản xuất bản nộp bài chính thức của sinh viên.
+
+1. [`LAB1_REPORT.md`](LAB1_REPORT.md): Báo cáo Markdown chính thức chứa bảng phân tích ràng buộc, bảng đặc tả 3 kịch bản ASR, và sơ đồ ngữ cảnh C4 Level 1.
+2. [`diagrams/puml/system_context.puml`](diagrams/puml/system_context.puml): Mã nguồn C4-PlantUML của System Context.
+3. [`diagrams/png/System_Context_C4_Official.png`](diagrams/png/System_Context_C4_Official.png): Ảnh render độ phân giải cao của System Context.
+4. [`assets/L1_NGUYENTANDUC_6669.pdf`](assets/L1_NGUYENTANDUC_6669.pdf) & [`assets/L1_NGUYENTANDUC_6669.docx`](assets/L1_NGUYENTANDUC_6669.docx): Bản xuất bản nộp bài chính thức của sinh viên.
 
 ---
 
@@ -50,6 +54,7 @@
 ---
 
 ## 5. LIÊN KẾT DỰ ÁN DÙNG CHUNG
-- **Dự án ArchitectureStudio:** [`LAB.asproj`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB.asproj) (chứa khai báo XML của UCE01..08, UC01..05, ASR-PERF/SEC/AVAIL, BC-01..02, TC-01..03).
-- **Mô hình C4 cấp cao:** [`architecture.c4`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/architecture.c4) (chuẩn LikeC4 DSL).
-- **Khung nhìn trực quan:** [`views/System Context.asview`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/views/System%20Context.asview).
+
+- **Dự án ArchitectureStudio:** [`LAB.asproj`](../LAB.asproj) (chứa khai báo XML của UCE01..08, UC01..05, ASR-PERF/SEC/AVAIL, BC-01..02, TC-01..03).
+- **Mô hình C4 cấp cao:** [`architecture.c4`](../architecture.c4) (chuẩn LikeC4 DSL).
+- **Khung nhìn trực quan:** [`views/System Context.asview`](../views/System%20Context.asview).

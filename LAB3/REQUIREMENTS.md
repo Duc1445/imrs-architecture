@@ -1,4 +1,5 @@
 # YÊU CẦU THỰC HÀNH LAB 3 (REQUIREMENTS)
+
 **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế phần mềm (Tích hợp AI/ML)  
 **Học phần:** Lab 3: Runtime and Dynamic Behavior Modeling — Component & Connector (C&C) Views  
 **Hệ thống mục tiêu:** Intelligent Medical Record System (IMRS)  
@@ -6,6 +7,7 @@
 ---
 
 ## 1. MỤC TIÊU HỌC TẬP & THỜI LƯỢNG
+
 - **Thời lượng:** 4 Giờ.
 - **Chuẩn đầu ra (CLO Mapped):** CLO.3.
   - Làm chủ tư duy và kỹ năng mô hình hóa kiến trúc động (Dynamic & Runtime Behavior).
@@ -16,6 +18,7 @@
 ---
 
 ## 2. DANH SÁCH NHIỆM VỤ THỰC HÀNH (CHECKLIST)
+
 - [x] **Nhiệm vụ 1: Thiết kế Sơ đồ Cấu phần & Đầu nối (C&C View)**
   - [x] Khởi tạo sơ đồ PlantUML Component Diagram mô tả trạng thái Runtime.
   - [x] Thể hiện đủ 5 Components: `WebClient` (Browser), `APIGateway` (Reverse Proxy), `MessageQueue` (RabbitMQ), `TranscriptionWorker` (Python service - mô hình Whisper), `Database` (PostgreSQL).
@@ -39,13 +42,14 @@
 ---
 
 ## 3. SẢN PHẨM BÀN GIAO (DELIVERABLES)
-1. [`LAB3_DYNAMIC.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB3/LAB3_DYNAMIC.md): Tài liệu báo cáo chính thức hoàn chỉnh gồm sơ đồ C&C, Sequence Diagram, bảng Legend và bài phân tích Performance Analysis.
+
+1. [`LAB3_DYNAMIC.md`](LAB3_DYNAMIC.md): Tài liệu báo cáo chính thức hoàn chỉnh gồm sơ đồ C&C, Sequence Diagram, bảng Legend và bài phân tích Performance Analysis.
 2. Mã nguồn PlantUML:
-   - [`diagrams/puml/cc_view.puml`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB3/diagrams/puml/cc_view.puml)
-   - [`diagrams/puml/sequence_async.puml`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB3/diagrams/puml/sequence_async.puml)
+   - [`diagrams/puml/cc_view.puml`](diagrams/puml/cc_view.puml)
+   - [`diagrams/puml/sequence_async.puml`](diagrams/puml/sequence_async.puml)
 3. Hình ảnh kết xuất PNG:
-   - [`diagrams/png/cc_view.png`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB3/diagrams/png/cc_view.png)
-   - [`diagrams/png/sequence_async.png`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB3/diagrams/png/sequence_async.png)
+   - [`diagrams/png/cc_view.png`](diagrams/png/cc_view.png)
+   - [`diagrams/png/sequence_async.png`](diagrams/png/sequence_async.png)
 
 ---
 
@@ -62,5 +66,6 @@
 ---
 
 ## 5. LIÊN KẾT DỰ ÁN DÙNG CHUNG
-- **Dự án ArchitectureStudio:** [`LAB.asproj`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB.asproj).
-- **Mô hình C4 cấp cao:** [`architecture.c4`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/architecture.c4).
+
+- **Dự án ArchitectureStudio:** [`LAB.asproj`](../LAB.asproj).
+- **Mô hình C4 cấp cao:** [`architecture.c4`](../architecture.c4).

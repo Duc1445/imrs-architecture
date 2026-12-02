@@ -1,4 +1,5 @@
 # YÊU CẦU THỰC HÀNH LAB 5 (REQUIREMENTS)
+
 **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế phần mềm (Tích hợp AI/ML)  
 **Học phần:** Lab 5: AI-Assisted Architecture Diagramming — Mô hình C4 và Chiến thuật Phục vụ Mô hình LLM (Serving)  
 **Hệ thống mục tiêu:** Intelligent Medical Record System (IMRS)  
@@ -7,6 +8,7 @@
 ---
 
 ## 1. MỤC TIÊU HỌC TẬP & THỜI LƯỢNG
+
 - **Thời lượng:** 4 Giờ.
 - **Chuẩn đầu ra (CLO Mapped):** CLO.3, CLO.5.
   - Hiểu và áp dụng các chiến thuật kiến trúc (Architectural Tactics) của CMU SEI để kiểm soát độ trễ (Latency), thông lượng (Throughput) và tính sẵn sàng (Availability) khi phục vụ mô hình ngôn ngữ lớn (LLM Serving).
@@ -18,6 +20,7 @@
 ---
 
 ## 2. DANH SÁCH NHIỆM VỤ THỰC HÀNH (CHECKLIST)
+
 - [x] **Nhiệm vụ 1: Ánh xạ chiến thuật kiến trúc phục vụ ASR-PERF-01 và ASR-AVAIL-01**
   - [x] Bảng ánh xạ chiến thuật chuẩn CMU SEI: Tên chiến thuật giáo trình, nhóm tactic, thành phần chịu trách nhiệm, tác động phụ / trade-off.
   - [x] Áp dụng các chiến thuật: *Dynamic Batching*, *Rate Limiting (Limit Demand)*, *Response Caching*, *Limit Queue Size*, *Circuit Breaker (Prevent Faults)*, *Active Redundancy / Fallback Worker*, *Exception Handling*.
@@ -42,14 +45,15 @@
 ---
 
 ## 3. SẢN PHẨM BÀN GIAO (DELIVERABLES)
-1. [`LAB5/LAB5_C4_SERVING.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB5/LAB5_C4_SERVING.md): Báo cáo kỹ thuật toàn diện Lab 5.
-2. Tệp bảng tính năng lực: [`LAB5/capacity_estimation.xlsx`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB5/capacity_estimation.xlsx).
-3. Quyết định kiến trúc ADR: [`adr/0003-cau-hinh-dynamic-batching.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/adr/0003-cau-hinh-dynamic-batching.md).
-4. Script Python mô phỏng: [`LAB5/scripts/simulate_dynamic_batching.py`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB5/scripts/simulate_dynamic_batching.py).
+
+1. [`LAB5/LAB5_C4_SERVING.md`](LAB5_C4_SERVING.md): Báo cáo kỹ thuật toàn diện Lab 5.
+2. Tệp bảng tính năng lực: [`LAB5/capacity_estimation.xlsx`](capacity_estimation.xlsx).
+3. Quyết định kiến trúc ADR: [`adr/0003-cau-hinh-dynamic-batching.md`](../adr/0003-cau-hinh-dynamic-batching.md).
+4. Script Python mô phỏng: [`LAB5/scripts/simulate_dynamic_batching.py`](scripts/simulate_dynamic_batching.py).
 5. Mã nguồn sơ đồ và hình ảnh trong `LAB5/diagrams/`:
    - `c4_level1_context.puml` / `.png` / `.svg`
    - `c4_level2_container.puml` / `.png` / `.svg`
    - `c4_level3_component.puml` / `.png` / `.svg`
    - `sequence_circuit_breaker.puml` / `.png` / `.svg`
    - `deployment_view.puml` / `.png` / `.svg`
-6. [`LAB5/REVIEW.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB5/REVIEW.md): Báo cáo tự chấm 100/100đ.
+6. [`LAB5/REVIEW.md`](REVIEW.md): Báo cáo tự chấm 100/100đ.

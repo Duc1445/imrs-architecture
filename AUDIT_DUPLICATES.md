@@ -1,4 +1,5 @@
 # BÁO CÁO KHẢO SÁT & KIỂM KÊ TRÙNG LẶP (AUDIT DUPLICATES)
+
 **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế Phần mềm (ĐH Duy Tân)  
 **Hệ thống:** Intelligent Medical Record System (IMRS)  
 **Thời gian khảo sát:** 2026-10-24 08:35 (Giờ hệ thống)  
@@ -9,6 +10,7 @@
 ## 1. TỔNG QUAN KHẢO SÁT HỆ THỐNG TỆP
 
 Thư mục gốc `LAB/` hiện có:
+
 - **Dung lượng tổng thể:** ~593 MB (chủ yếu nằm ở phần mềm và môi trường thực thi `ArchitectureStudio1/` chiếm 562.14 MB).
 - **Tổng số tệp tin:** 2.842 tệp tin (trong đó 2.778 tệp thuộc phần mềm Eclipse RCP / ArchitectureStudio1 và 64 tệp thuộc mã nguồn/tài liệu/kịch bản của sinh viên).
 - **Các phân hệ chính:**
@@ -21,15 +23,17 @@ Thư mục gốc `LAB/` hiện có:
 ## 2. KẾT QUẢ SO SÁNH CÁC TỆP TRÙNG LẶP & CẬN TRÙNG LẶP QUAN TRỌNG
 
 ### 2.1. So sánh `.agents.rar` và `.agents/`
+
 - **Thực nghiệm:** Giải nén độc lập `.agents.rar` ra thư mục bộ nhớ tạm (`scratch/agents_rar_extracted`) và đối soát hàm băm SHA-256 từng tệp với `.agents/` hiện có tại gốc.
 - **Kết quả:** Cả 12 tệp tin markdown trong `.agents/skills/c4-model/` (kể cả thư mục con `examples/`) đều **TRÙNG KHỚP 100%** về SHA-256 hash và dung lượng so với `.agents.rar`.
 - **Kết luận:** `.agents.rar` chỉ là bản nén lưu trữ của thư mục `.agents/`. Thư mục `.agents/` đang hoạt động tốt cho Agent.
 
 ### 2.2. So sánh `LAB.asproj` (gốc) và `LAB2/LAB2.asproj`
+
 - **Mục đích:** Kiểm tra sự phân kỳ dữ liệu do sinh viên tách riêng project ở Lab 2.
 - **Chi tiết sai khác (Diff):**
   1. Dòng 3: `name="LAB1"` (ở gốc) đối chiếu với `name="LAB2"` (trong `LAB2/`).
-  2. Dòng 39-40: 
+  2. Dòng 39-40:
      - Gốc: `<viewInfos title="System Context"><view href="views/System%20Context.asview#/0"/></viewInfos>`
      - `LAB2/`: `<viewInfos title="Layered View"><view href="views/Layered%20View.asview#/0"/></viewInfos>`
   3. Toàn bộ các phần còn lại: Danh mục tác nhân (UCE01 - UCE08), ca sử dụng (UC01 - UC05), thuộc tính chất lượng (ASR-PERF-01, ASR-SEC-01, ASR-AVAIL-01), ràng buộc kinh doanh (BC-01, BC-02), ràng buộc kỹ thuật (TC-01, TC-02, TC-03) **HOÀN TOÀN TRÙNG NHAU 100%**.
@@ -37,6 +41,7 @@ Thư mục gốc `LAB/` hiện có:
 - **Đề xuất:** Giữ `LAB.asproj` ở thư mục gốc làm dự án DÙNG CHUNG chính thức; chuẩn hóa tên project thành `LAB` (hoặc `IMRS`); chuyển `LAB2/LAB2.asproj` vào `_archive/`.
 
 ### 2.3. So sánh `architecture.c4` (gốc) và `LAB1/system_context.puml`
+
 - Cả hai đều biểu diễn cùng một sơ đồ **System Context (C4 Level 1)** của hệ thống IMRS gồm:
   - Tác nhân: Bác sĩ / Nhân viên y tế, Quản trị viên an ninh.
   - Hệ thống trung tâm: IMRS.
@@ -47,10 +52,12 @@ Thư mục gốc `LAB/` hiện có:
 - **Đề xuất:** Cả hai đều có giá trị chuẩn mực: `architecture.c4` dùng chung cho toàn bộ dự án tại gốc; `LAB1/system_context.puml` và ảnh render giữ trong `LAB1/diagrams/` để phục vụ chấm điểm Lab 1.
 
 ### 2.4. Khung nhìn `views/System Context.asview`
+
 - Tệp `views/System Context.asview` có dòng 59 trỏ ngược: `<viewInfo href="../LAB1.asproj#/0/@folderContainer/@folders.0/@viewInfos.0"/>`.
 - Khi dùng chung tệp `LAB.asproj`, cần cập nhật đường dẫn tương đối này thành `../LAB.asproj` để đảm bảo ArchitectureStudio mở trực tiếp không bị mất liên kết.
 
 ### 2.5. Các tệp thử nghiệm layout trong `LAB2/`
+
 - Trong `LAB2/` có 29 tệp dạng `test_*.py`, `test_*.png`, `measure_spacer.py`, `verify_dimensions.py` sinh ra trong quá trình sinh viên dùng Python + PIL/numpy đo đạc và căn chỉnh pixel chiều rộng của các hộp PlantUML.
 - Các tệp này là tệp phụ trợ (scratch/test), không thuộc sản phẩm nộp của Lab 2 theo yêu cầu đề bài (`LAB2_DIAGRAMS.md` và các sơ đồ chính thức).
 - **Đề xuất:** Đưa các tệp thử nghiệm này vào `_archive/LAB2_experiments/` để làm sạch thư mục `LAB2/` mà vẫn bảo toàn 100% công sức nghiên cứu của sinh viên.
@@ -94,13 +101,15 @@ Thư mục gốc `LAB/` hiện có:
 
 Nhằm chuyển đổi sang cấu trúc chuẩn mực theo đúng chỉ thị, sau khi được bạn phê duyệt, các hành động sau sẽ được thực hiện:
 
-### 4.1. Chuyển vào thư mục lưu trữ `_archive/` (kèm nhật ký `_archive/ARCHIVE_LOG.md`):
+### 4.1. Chuyển vào thư mục lưu trữ `_archive/` (kèm nhật ký `_archive/ARCHIVE_LOG.md`)
+
 1. `.agents.rar` $\rightarrow$ `_archive/.agents.rar` (Lý do: Đã có thư mục giải nén `.agents/` hoàn chỉnh tại gốc).
 2. `LAB2/LAB2.asproj` $\rightarrow$ `_archive/LAB2/LAB2.asproj` (Lý do: Dự án con bị tách riêng nhầm; dự án chuẩn duy nhất là `LAB.asproj`).
 3. `LAB2/layered_view.puml.bak` $\rightarrow$ `_archive/LAB2/layered_view.puml.bak` (Lý do: File backup nháp cũ).
 4. 29 tệp thử nghiệm căn lề layout trong `LAB2/` (`test_*.py`, `test_*.png`, `measure_spacer.py`, `verify_dimensions.py`, `inspect_nodes.py`) $\rightarrow$ `_archive/LAB2_experiments/` (Lý do: Tệp script và ảnh thử nghiệm pixel, lưu giữ để tham khảo khi cần, không làm rối cấu trúc bài nộp chính).
 
-### 4.2. Chuẩn hóa cấu trúc thư mục con cho từng Lab:
+### 4.2. Chuẩn hóa cấu trúc thư mục con cho từng Lab
+
 - **`LAB1/`:**
   - `LAB1/LAB1_REPORT.md` (giữ tại gốc thư mục `LAB1/`)
   - Chuyển `LAB1/system_context.puml` vào `LAB1/diagrams/puml/system_context.puml`
@@ -118,5 +127,6 @@ Nhằm chuyển đổi sang cấu trúc chuẩn mực theo đúng chỉ thị, s
   - Tạo thư mục `LAB3/diagrams/puml/` và `LAB3/diagrams/png/`
   - Soạn thảo `LAB3/LAB3_DYNAMIC.md`
 
-### 4.3. Kiểm tra liên kết dự án dùng chung:
+### 4.3. Kiểm tra liên kết dự án dùng chung
+
 - Kiểm tra và đảm bảo `LAB.asproj` và `views/System Context.asview` trỏ chính xác tương đối với nhau.

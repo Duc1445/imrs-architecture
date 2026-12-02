@@ -7,10 +7,11 @@
 ---
 
 ## 1. TỔNG HỢP KHUNG NHÌN VÀ GÓC NHÌN (PERSPECTIVES)
+
 Tài liệu xuất bản DOCX từ ArchitectureStudio yêu cầu đầy đủ các perspective để không bị cảnh báo *'No views exist for this perspective'*.
 
 | STT | Tên Khung Nhìn (View Title) | Perspective | Tệp Mô Hình (.asview) | Số Phần Tử / Quan Hệ | Phạm Vi Lab |
-|:---:|:---|:---:|:---|:---:|:---:|
+| :---: | :--- | :---: | :--- | :---: | :---: |
 | 1 | **System Context** | `Static` | [views/System Context.asview](views/System Context.asview) | 19 | Lab 1 |
 | 2 | **Layered View** | `Static` | [views/Layered View.asview](views/Layered View.asview) | 20 | Lab 2 |
 | 3 | **Class Diagram** | `Static` | [views/Class Diagram.asview](views/Class Diagram.asview) | 10 | Lab 2 |
@@ -22,10 +23,11 @@ Tài liệu xuất bản DOCX từ ArchitectureStudio yêu cầu đầy đủ c�
 ---
 
 ## 2. MA TRẬN ÁNH XẠ GIỮA CÁC KHUNG NHÌN (VIEW MAPPINGS)
+
 Giải quyết triệt để cảnh báo *'No hierarchical mappings exist for this view'* và *'No non-hierarchical mappings exist for this view'*. Hiện có **13 Mappings chuẩn hóa**:
 
 | STT | Kiểu Ánh Xạ | Phần Tử / View Nguồn (Source) | Phần Tử / View Đích (Target) | Thuyết Minh Kiến Trúc (Rationale) |
-|:---:|:---:|:---|:---|:---|
+| :---: | :---: | :--- | :--- | :--- |
 | 1 | `Hierarchy` | `IMRS` (System Context) | `Layered View` | Hệ thống IMRS cấp cao trong System Context được phân rã thành kiến trúc phân lớp 4 tầng chi tiết trong Layered View. |
 | 2 | `Hierarchy` | `RecordParser` (Layered View) | `Class Diagram` | Module nghiệp vụ RecordParser trong Layered View được phân rã thành sơ đồ cấu trúc lớp chi tiết trong Class Diagram. |
 | 3 | `Hierarchy` | `Database Layer` (Layered View) | `Data Model` | Tầng Database Layer trong Layered View được phân rã thành mô hình thực thể dữ liệu chi tiết trong Data Model. |
@@ -43,12 +45,13 @@ Giải quyết triệt để cảnh báo *'No hierarchical mappings exist for th
 ---
 
 ## 3. MA TRẬN TRUY VẾT TOÀN DIỆN (TRACEABILITY MATRIX)
+
 Giải quyết triệt để cảnh báo *'No assignments exist for this architectural driver'*. Mọi Driver đều được gán tối thiểu 2-6 cấu phần kiến trúc.
 
 ### Ca sử dụng (Functional Requirement / Use Case)
 
 | Mã Driver | Tên Yêu Cầu / Ràng Buộc | Cấu Phần / Nhóm Gán | Khung Nhìn (View) | Perspective | Lý Giải Thiết Kế Kiến Trúc (Rationale) |
-|:---:|:---|:---|:---|:---:|:---|
+| :---: | :--- | :--- | :--- | :---: | :--- |
 | **UC01** | Tải lên và số hóa bệnh án phi cấu trúc | `WebUIController` (Element) | Layered View | `Static` | WebUIController tiếp nhận tệp tải lên từ giao diện bác sĩ, kiểm tra tính hợp lệ của tệp PDF/ảnh đơn thuốc. |
 | **UC01** | Tải lên và số hóa bệnh án phi cấu trúc | `APIGateway` (Element) | C&C View | `Dynamic` | APIGateway tiếp nhận yêu cầu tải lên tệp âm thanh, đẩy sự kiện vào RabbitMQ và phản hồi 202 Accepted tức thì. |
 | **UC01** | Tải lên và số hóa bệnh án phi cấu trúc | `MessageQueue (RabbitMQ)` (Element) | C&C View | `Dynamic` | RabbitMQ lưu trữ tác vụ bóc tách tài liệu và âm thanh vào hàng đợi bền vững, bảo đảm không làm nghẽn luồng chính. |
@@ -72,7 +75,7 @@ Giải quyết triệt để cảnh báo *'No assignments exist for this archite
 ### Kịch bản thuộc tính chất lượng (Quality Attribute Scenario)
 
 | Mã Driver | Tên Yêu Cầu / Ràng Buộc | Cấu Phần / Nhóm Gán | Khung Nhìn (View) | Perspective | Lý Giải Thiết Kế Kiến Trúc (Rationale) |
-|:---:|:---|:---|:---|:---:|:---|
+| :---: | :--- | :--- | :--- | :---: | :--- |
 | **ASR-PERF-01** | Độ trễ truy vấn AI giờ cao điểm | `MessageQueue (RabbitMQ)` (Element) | C&C View | `Dynamic` | Hàng đợi bất đồng bộ RabbitMQ giải phóng kết nối cho bác sĩ trong < 120ms (Time-to-Acknowledge), tránh khóa luồng Blocked Threads. |
 | **ASR-PERF-01** | Độ trễ truy vấn AI giờ cao điểm | `TranscriptionWorker Pool` (Element) | C&C View | `Dynamic` | TranscriptionWorker áp dụng prefetch_count=1 và xử lý song song, tối ưu hóa thông lượng đạt 22.5 files/phút trên RTX 4090. |
 | **ASR-PERF-01** | Độ trễ truy vấn AI giờ cao điểm | `QueryOrchestrator` (Element) | Layered View | `Static` | QueryOrchestrator thực hiện gom mẻ (dynamic batching) và stream kết quả từng token giúp TTFT <= 1.5s. |
@@ -85,7 +88,7 @@ Giải quyết triệt để cảnh báo *'No assignments exist for this archite
 ### Ràng buộc kinh doanh (Business Constraint)
 
 | Mã Driver | Tên Yêu Cầu / Ràng Buộc | Cấu Phần / Nhóm Gán | Khung Nhìn (View) | Perspective | Lý Giải Thiết Kế Kiến Trúc (Rationale) |
-|:---:|:---|:---|:---|:---:|:---|
+| :---: | :--- | :--- | :--- | :---: | :--- |
 | **BC-01** | Ngân sách dự án tối đa 15,000 USD | `PostgreSQL` (Element) | Layered View | `Static` | Sử dụng PostgreSQL mã nguồn mở hoàn toàn miễn phí, loại bỏ chi phí bản quyền CSDL thương mại (Oracle/SQL Server). |
 | **BC-01** | Ngân sách dự án tối đa 15,000 USD | `MessageQueue (RabbitMQ)` (Element) | C&C View | `Dynamic` | RabbitMQ mã nguồn mở đáp ứng đầy đủ yêu cầu message broker phân tán mà không phát sinh chi phí mua license. |
 | **BC-01** | Ngân sách dự án tối đa 15,000 USD | `AI Compute Node (GPU RTX 4090)` (Element) | Physical Deployment View | `Physical` | Sử dụng 1 card GPU tiêu dùng RTX 4090 (chi phí ~2.000 USD) thay vì thuê server cloud GPU đắt đỏ, kiểm soát ngân sách trong $15.000. |
@@ -95,7 +98,7 @@ Giải quyết triệt để cảnh báo *'No assignments exist for this archite
 ### Ràng buộc kỹ thuật (Technical Constraint)
 
 | Mã Driver | Tên Yêu Cầu / Ràng Buộc | Cấu Phần / Nhóm Gán | Khung Nhìn (View) | Perspective | Lý Giải Thiết Kế Kiến Trúc (Rationale) |
-|:---:|:---|:---|:---|:---:|:---|
+| :---: | :--- | :--- | :--- | :---: | :--- |
 | **TC-01** | Hạ tầng 1 GPU NVIDIA RTX 4090 (24GB VRAM) | `AI Compute Node (GPU RTX 4090)` (Element) | Physical Deployment View | `Physical` | Node tính toán AI duy nhất chứa 1 GPU RTX 4090 24GB VRAM phục vụ suy luận Whisper STT và RAG LLM. |
 | **TC-01** | Hạ tầng 1 GPU NVIDIA RTX 4090 (24GB VRAM) | `TranscriptionWorker Pool` (Element) | C&C View | `Dynamic` | Worker pool áp dụng prefetch=1 và lượng tử hóa 4-bit/8-bit để vận hành ổn định trong giới hạn 24GB VRAM của 1 GPU. |
 | **TC-02** | Dữ liệu bệnh nhân tuyệt đối không ra ngoài internet | `Hospital Intranet Air-Gapped Network (TC-02)` (Group) | Physical Deployment View | `Physical` | Toàn bộ cụm máy chủ và máy trạm được cô lập vật lý trong mạng LAN bệnh viện (air-gapped), không có gateway định tuyến ra Internet. |
@@ -110,7 +113,7 @@ Giải quyết triệt để cảnh báo *'No assignments exist for this archite
 ## 4. MA TRẬN TRUY VẾT MỞ RỘNG LAB 4 - LAB 6 (DECISIONS & ARTIFACTS)
 
 | Mã Quyết Định (ADR) | Tên Quyết Định Kiến Trúc | Nhóm Drivers Phục Vụ | Thành Phần Hiện Thực Hóa | Sơ Đồ Kiến Trúc Thể Hiện | Bài Lab |
-|:---:|:---|:---:|:---|:---|:---:|
+| :---: | :--- | :---: | :--- | :--- | :---: |
 | **ADR-0001** | Chọn Qdrant On-Premise làm Vector Store | TC-01, TC-02, TC-03, BC-01, ASR-PERF-01 | `VectorDBConnector`, `Qdrant 1.9 Container` (HNSW 768d + Payload) | `LAB4/diagrams/rag_flowchart`, `LAB5/diagrams/c4_level2_container` | **Lab 4** |
 | **ADR-0002** | Chọn Metadata Pre-Filtering qua Qdrant Payload Filter | ASR-SEC-01, TC-02, DRV-SEC-01 | `QueryOrchestrator`, `AccessPolicy` (JWT RBAC Engine) | `LAB4/diagrams/rag_sequence`, `LAB4/scripts/simulate_rag_verifier.py` | **Lab 4** |
 | **ADR-0003** | Áp dụng Dual-Trigger Dynamic Batching (Batch=4, Wait=50ms) | ASR-PERF-01, TC-01, ASR-AVAIL-01 | `BatchScheduler` (asyncio queue), `LLM Serving Gateway` | `LAB5/diagrams/c4_level3_component`, `LAB5/capacity_estimation.xlsx` | **Lab 5** |
@@ -119,6 +122,7 @@ Giải quyết triệt để cảnh báo *'No assignments exist for this archite
 ---
 
 ## 5. KẾT LUẬN ĐỐI SOÁT KIỂM ĐỊNH (VERIFICATION AUDIT)
+
 - [x] **0 unassigned drivers**: Toàn bộ 14 Architectural Drivers cơ sở và 4 Drivers mở rộng (DRV-FR-01, DRV-FR-02, DRV-MOD-01, DRV-SEC-02) đều có assignments hợp lệ.
 - [x] **0 empty perspectives**: Cả 3 Perspective (Static, Dynamic, Physical) đều có views đại diện.
 - [x] **0 missing mappings**: Khai báo 13 Mappings (3 Hierarchical Mappings và 10 Non-Hierarchical Mappings) liên kết chặt chẽ từ Cấp độ Hệ thống -> Phân tầng -> Cấu trúc Lớp -> Runtime -> Hạ tầng Vật lý -> Luồng Tuần tự.

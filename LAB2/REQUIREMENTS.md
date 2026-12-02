@@ -1,4 +1,5 @@
 # YÊU CẦU THỰC HÀNH LAB 2 (REQUIREMENTS)
+
 **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế phần mềm (Tích hợp AI/ML)  
 **Học phần:** Lab 2: Static Structural Modeling — Designing Modular & Layered Architectures with PlantUML  
 **Hệ thống mục tiêu:** Intelligent Medical Record System (IMRS)  
@@ -6,6 +7,7 @@
 ---
 
 ## 1. MỤC TIÊU HỌC TẬP & THỜI LƯỢNG
+
 - **Thời lượng:** 4 Giờ.
 - **Chuẩn đầu ra (CLO Mapped):** CLO.3.
   - Làm chủ phương pháp mô hình hóa kiến trúc tĩnh bằng mã nguồn (Diagrams-as-Code) sử dụng cú pháp chuẩn PlantUML.
@@ -15,6 +17,7 @@
 ---
 
 ## 2. DANH SÁCH NHIỆM VỤ THỰC HÀNH (CHECKLIST)
+
 - [x] **Nhiệm vụ 1: Thiết kế Sơ đồ Phân lớp Hệ thống (Layered View)**
   - [x] Phân chia đúng 4 tầng chức năng:
     - *Presentation Layer:* `WebUIController`, `SpeechInterface`.
@@ -37,15 +40,16 @@
 ---
 
 ## 3. SẢN PHẨM BÀN GIAO (DELIVERABLES)
-1. [`LAB2_DIAGRAMS.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB2/LAB2_DIAGRAMS.md): Tập tin báo cáo chính thức chứa mã nguồn PlantUML, hình ảnh kết xuất tương ứng của cả 3 sơ đồ, bảng chú giải Legend và bài thuyết minh Modifiability.
+
+1. [`LAB2_DIAGRAMS.md`](LAB2_DIAGRAMS.md): Tập tin báo cáo chính thức chứa mã nguồn PlantUML, hình ảnh kết xuất tương ứng của cả 3 sơ đồ, bảng chú giải Legend và bài thuyết minh Modifiability.
 2. Mã nguồn PlantUML lưu tại:
-   - [`diagrams/puml/layered_view.puml`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB2/diagrams/puml/layered_view.puml)
-   - [`diagrams/puml/class_diagram.puml`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB2/diagrams/puml/class_diagram.puml)
-   - [`diagrams/puml/data_model.puml`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB2/diagrams/puml/data_model.puml)
+   - [`diagrams/puml/layered_view.puml`](diagrams/puml/layered_view.puml)
+   - [`diagrams/puml/class_diagram.puml`](diagrams/puml/class_diagram.puml)
+   - [`diagrams/puml/data_model.puml`](diagrams/puml/data_model.puml)
 3. Hình ảnh kết xuất PNG độ nét cao lưu tại:
-   - [`diagrams/png/layered_view.png`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB2/diagrams/png/layered_view.png)
-   - [`diagrams/png/class_diagram.png`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB2/diagrams/png/class_diagram.png)
-   - [`diagrams/png/data_model.png`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB2/diagrams/png/data_model.png)
+   - [`diagrams/png/layered_view.png`](diagrams/png/layered_view.png)
+   - [`diagrams/png/class_diagram.png`](diagrams/png/class_diagram.png)
+   - [`diagrams/png/data_model.png`](diagrams/png/data_model.png)
 
 ---
 
@@ -62,5 +66,6 @@
 ---
 
 ## 5. LIÊN KẾT DỰ ÁN DÙNG CHUNG
-- **Dự án ArchitectureStudio:** [`LAB.asproj`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB.asproj).
-- **Khung nhìn trực quan:** [`views/Layered View.asview`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/views/Layered%20View.asview) (mô tả 4 tầng kiến trúc và quan hệ giao tiếp).
+
+- **Dự án ArchitectureStudio:** [`LAB.asproj`](../LAB.asproj).
+- **Khung nhìn trực quan:** [`views/Layered View.asview`](../views/Layered%20View.asview) (mô tả 4 tầng kiến trúc và quan hệ giao tiếp).
