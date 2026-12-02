@@ -14,6 +14,11 @@
         <useCaseEntities id="UCE09" title="AudioRecording" description="Tệp âm thanh ghi âm lời dặn lâm sàng từ bác sĩ điều trị" provideAssumptions="Nguồn dữ liệu âm thanh giọng nói thô (.wav, .mp3)" requiresAssumptions="Bảo mật theo TC-02, giải mã bất đồng bộ tránh nghẽn luồng" />
         <useCaseEntities id="UCE10" title="TranscriptionTask" description="Tác vụ giải mã âm thanh Whisper STT trong hàng đợi RabbitMQ" provideAssumptions="Đóng gói task_id, file_uri, trạng thái tiến trình PENDING/PROCESSING" requiresAssumptions="Đảm bảo QoS prefetch=1 để chống tràn bộ nhớ GPU VRAM" />
         <useCaseEntities id="UCE11" title="DeadLetterMessage" description="Bản ghi thông điệp lỗi được chuyển vào Dead-Letter Queue (DLQ)" provideAssumptions="Lưu giữ payload và traceback lỗi sau 3 lần retry thất bại" requiresAssumptions="Phục vụ kiểm toán an ninh và cách ly sự cố tự động" />
+        <useCaseEntities id="UCE12" title="RAGQuery" description="Truy vấn tìm kiếm ngữ nghĩa phác đồ lâm sàng kèm ngữ cảnh vai trò người dùng" provideAssumptions="Đóng gói câu hỏi và claims phân quyền JWT" requiresAssumptions="Phải lọc quyền Pre-filtering trước tìm kiếm HNSW" />
+        <useCaseEntities id="UCE13" title="ServingBatch" description="Lô yêu cầu suy luận LLM được gom động tối đa 4 request trong 50ms" provideAssumptions="Tối ưu hóa thông lượng GPU RTX 4090" requiresAssumptions="Không vượt ngưỡng TTFT &lt;= 1.5s" />
+        <useCaseEntities id="UCE14" title="AgentTaskProposal" description="Đề xuất ghi dữ liệu lâm sàng (lịch khám/toa thuốc) ở trạng thái chờ bác sĩ duyệt" provideAssumptions="Ngăn chặn ghi tự động không kiểm soát" requiresAssumptions="Bắt buộc xác nhận HITL 2 pha trước khi lưu" />
+        <useCaseEntities id="UCE15" title="DockerSandboxJob" description="Phiên thực thi mã Python phân tích dữ liệu trong container Docker cô lập" provideAssumptions="Giới hạn --memory=256m --cpus=0.5 --network none USER sandbox" requiresAssumptions="Tự hủy sau timeout 30s" />
+        <useCaseEntities id="UCE16" title="LLMOpsRelease" description="Bản phát hành bộ ba (model_version, prompt_version, index_snapshot_id)" provideAssumptions="Truy vết đầy đủ trong MLflow/Git và AILog" requiresAssumptions="Đạt Golden Set + Human Approver trước Canary" />
       </useCaseEntityContainer>
       <useCaseContainer>
         <useCases id="UC01" title="Tải lên và số hóa bệnh án phi cấu trúc" description="Bác sĩ tải tệp PDF hoặc ảnh đơn thuốc lên hệ thống để số hóa" preconditions="Bác sĩ đã đăng nhập hệ thống; tệp có định dạng hợp lệ (PDF, PNG, JPG)" primaryFlow="1. Bác sĩ chọn tệp và nhấn tải lên. &#13;&#10;2. Hệ thống kiểm tra hợp lệ và lưu vào kho tệp nội bộ.&#13;&#10;3. Đẩy thông điệp vào hàng đợi để xử lý bất đồng bộ." postconditions="Tệp được lưu trữ an toàn, bản ghi tài liệu ở trạng thái chờ OCR" alternateFlows="Nếu tệp sai định dạng hoặc quá dung lượng, hệ thống báo lỗi ngay cho bác sĩ." />
@@ -22,11 +27,19 @@
         <useCases id="UC04" title="Phân quyền và kiểm soát truy cập hồ sơ" description="Kiểm soát quyền truy cập dữ liệu bệnh án theo vai trò người dùng" preconditions="Người dùng gửi yêu cầu kèm token xác thực" primaryFlow="1. Hệ thống xác thực danh tính. &#13;&#10;2. Đối chiếu ma trận phân quyền theo vai trò. &#13;&#10;3. Lọc bỏ các trường thông tin nhạy cảm ngoài thẩm quyền." postconditions="Người dùng chỉ xem được đúng phần dữ liệu được phép" alternateFlows="Nếu phát hiện hành vi truy cập trái phép, từ chối và ghi log an ninh." />
         <useCases id="UC05" title="Giám sát an ninh và ghi log kiểm toán" description="Ghi nhận và giám sát toàn bộ hoạt động truy cập dữ liệu y tế PII" preconditions="Hệ thống đang trong trạng thái vận hành" primaryFlow="1. Bắt giữ mọi yêu cầu từ người dùng tại API Gateway. &#13;&#10;2. Kiểm tra dấu hiệu SQLi hoặc Prompt Injection. &#13;&#10;3. Ghi vết đầy đủ vào SecurityAuditLog." postconditions="100% truy vấn và sự kiện an ninh được lưu vết toàn vẹn" alternateFlows="Nếu phát hiện mẫu tấn công nguy hiểm, kích hoạt chặn ngay lập tức và cảnh báo quản trị viên." />
         <useCases id="UC06" title="Xử lý bất đồng bộ lời dặn ghi âm lâm sàng (Whisper STT)" description="Bác sĩ tải lên tệp âm thanh lời dặn; hệ thống phản hồi 202 Accepted tức thì; worker chạy ngầm giải mã Whisper STT và lưu kết quả; hỗ trợ Retry và Dead-Letter Queue" preconditions="Bác sĩ có phiên đăng nhập hợp lệ; tệp âm thanh có định dạng hợp lệ (.wav, .mp3)" primaryFlow="1. Bác sĩ tải lên file âm thanh qua WebClient. &#13;&#10;2. API Gateway thẩm định, tạo task PENDING và publish vào RabbitMQ. &#13;&#10;3. Gateway trả mã 202 Accepted tức thì (&lt; 120ms). &#13;&#10;4. Worker pool dequeue, chạy Whisper STT trên GPU 4090. &#13;&#10;5. Lưu kết quả và audit log vào PostgreSQL. &#13;&#10;6. Bác sĩ kiểm tra tiến trình qua GET /status." postconditions="Hồ sơ bệnh án được cập nhật văn bản bóc tách; giải phóng luồng chính tức thì" alternateFlows="Nếu suy luận thất bại, tự động retry tối đa 3 lần; nếu quá 3 lần, định tuyến sang Dead-Letter Queue (DLQ) và ghi alert log." />
+        <useCases id="UC07" title="Nạp và lập chỉ mục tri thức phác đồ (Knowledge Ingestion)" description="Phân mảnh 5.000 PDF phác đồ (512 tokens, 64 overlap), nhúng BGE-M3 và lưu Qdrant kèm metadata quyền truy cập" preconditions="Tài liệu PDF phác đồ được phê duyệt trong kho nội bộ" primaryFlow="1. DocumentParser trích xuất văn bản.&#13;&#10;2. Chunker chia đoạn 512 tokens.&#13;&#10;3. EmbeddingService sinh vector 768d.&#13;&#10;4. Lưu vào Qdrant kèm allowed_role." postconditions="Tri thức sẵn sàng cho truy vấn RAG có phân quyền" alternateFlows="Nếu tệp PDF lỗi mã hóa, ghi log cảnh báo và bỏ qua." />
+        <useCases id="UC08" title="Suy luận LLM theo lô động và dự phòng CPU (Dynamic Batching &amp; Fallback)" description="Gom lô động Batch=4 trên GPU RTX 4090 và tự động chuyển sang CPU Fallback khi GPU quá tải hoặc lỗi" preconditions="Dịch vụ LLM Serving Gateway đang hoạt động" primaryFlow="1. RateLimiter và ResponseCache kiểm tra đầu vào.&#13;&#10;2. BatchScheduler gom tối đa 4 yêu cầu trong 50ms.&#13;&#10;3. vLLM suy luận trên GPU.&#13;&#10;4. Nếu CircuitBreaker Open, chuyển sang CPU worker." postconditions="Đáp ứng TTFT &lt;= 1.5s và 0% crash hệ thống" alternateFlows="Nếu hàng đợi vượt 128 yêu cầu, trả HTTP 429 có kiểm soát." />
+        <useCases id="UC09" title="Phân tích dữ liệu đa tác nhân trong Sandbox và duyệt HITL (CAAN Guardrails)" description="Điều phối các tác nhân chuyên khoa với ExecutionGovernor, thực thi mã trong Docker Sandbox và xác nhận HITL" preconditions="Bác sĩ gửi yêu cầu phân tích hoặc đặt lịch tái khám" primaryFlow="1. ExecutionGovernor kiểm soát tối đa 5 vòng lặp và 8.000 tokens.&#13;&#10;2. DataAnalysisAgent chạy mã trong Docker Sandbox.&#13;&#10;3. SchedulingAgent tạo bản nháp Pending Proposal.&#13;&#10;4. Bác sĩ xác nhận chữ ký điện tử." postconditions="Dữ liệu lâm sàng chính xác, an toàn pháp lý tuyệt đối" alternateFlows="Nếu vượt giới hạn lặp hoặc lỗi retry, chuyển sang GovernorState.FAILED và thông báo bác sĩ." />
+        <useCases id="UC10" title="Quản trị vòng đời LLMOps, kiểm tra trôi dạt K-S và Rollback" description="Đánh giá Golden Set, phê duyệt phát hành Canary, giám sát dữ liệu trôi dạt K-S và hoàn nguyên N-1 trong 30 giây" preconditions="Có thay đổi mô hình, prompt hoặc chỉ mục Qdrant" primaryFlow="1. Đăng ký phiên bản mới vào Registry.&#13;&#10;2. Chạy Golden Set Offline Eval.&#13;&#10;3. Human Approver phê duyệt kép.&#13;&#10;4. Triển khai Canary và giám sát K-S Drift." postconditions="Hệ thống vận hành ổn định, kiểm soát hoàn toàn suy giảm chất lượng" alternateFlows="Nếu phát hiện drift (p&lt;0.05, D&gt;0.15) hoặc lỗi telemetry, rollback về N-1 trong &lt;=30s." />
       </useCaseContainer>
       <qualityAttributeContainer>
         <qualityAttributes id="ASR-PERF-01" title="Độ trễ truy vấn AI giờ cao điểm" qualityAttribute="Performance" stakeholderRole="Bác sĩ điều trị" sourceOfStimulus="Bác sĩ lâm sàng" environment="Giờ cao điểm khám chữa bệnh, 100 kết nối truy vấn đồng thời" architectureElements="Query Orchestrator, Vector DB, LLM Serving Gateway" systemResponse="Gom mẻ truy vấn, tìm kiếm ngữ cảnh tài liệu và stream phản hồi về máy khách" responseMeasure="TTFT &lt;= 1.5s, tốc độ sinh &gt;= 15 tokens/s, p95 &lt;= 4.0s, lỗi timeout &lt; 0.1%" risks="Tràn bộ nhớ GPU VRAM khi lượng truy vấn đột biến vượt ngưỡng dự kiến" stimulus="Gửi câu hỏi tra cứu phác đồ điều trị qua giao diện chat" />
         <qualityAttributes id="ASR-SEC-01" title="Bảo vệ an toàn dữ liệu y tế PII" qualityAttribute="Security" stakeholderRole="Quản trị viên an ninh thông tin" sourceOfStimulus="Người dùng không có thẩm quyền hoặc tài khoản bị xâm nhập" environment="Môi trường vận hành bình thường, người dùng đã đăng nhập" architectureElements="API Gateway, Input Validator, PIIRedactor" systemResponse="Phát hiện cú pháp bất thường, chặn request ngay tại Gateway, không chuyển đến database/LLM, ghi log an ninh" responseMeasure="Tỷ lệ rò rỉ dữ liệu cá nhân (PII): 0%, thời gian phát hiện và chặn &lt;= 50ms, 100% sự kiện vi phạm được ghi vào Security Audit Log" risks="Kẻ tấn công sử dụng các kỹ thuật jailbreak/injection tinh vi vượt qua bộ lọc từ khóa đơn giản" stimulus="Gửi câu lệnh SQLi hoặc Prompt Injection nhằm trích xuất bệnh án người khác" />
         <qualityAttributes id="ASR-AVAIL-01" title="Khả năng chịu lỗi khi LLM mất kết nối" qualityAttribute="Availability" stakeholderRole="Bác sĩ và Quản trị viên hệ thống" sourceOfStimulus="Tiến trình LLM Serving nội bộ (vLLM / Ollama instance)" environment="Đang trong phiên xử lý phân tích và tóm tắt bệnh án trực tuyến" architectureElements="Task Orchestrator, Circuit Breaker, Fallback Worker" systemResponse="Bắt lỗi qua heartbeat, kích hoạt Circuit Breaker chuyển sang mô hình backup nhẹ trên CPU, giữ ứng dụng không sập" responseMeasure="Thời gian chuyển sang mô hình phụ &lt;= 3.0s, tỷ lệ crash ứng dụng chính: 0%, hiển thị cảnh báo suy giảm tính năng cho bác sĩ trong vòng &lt;= 1.0s" risks="Chất lượng câu trả lời từ mô hình backup CPU không chi tiết bằng mô hình chính" stimulus="Tiến trình LLM chính bị crash đột ngột hoặc treo do quá tải VRAM (OOM)" />
+        <qualityAttributes id="ASR-STT-01" title="Phản hồi tải âm thanh tức thì và cô lập lỗi STT (Lab 3)" qualityAttribute="Performance" stakeholderRole="Bác sĩ điều trị" sourceOfStimulus="Bác sĩ tải tệp ghi âm lời dặn" environment="Giờ cao điểm, nhiều tệp âm thanh tải lên đồng thời" architectureElements="APIGateway, RabbitMQ, TranscriptionWorker Pool, DLQ" systemResponse="Trả HTTP 202 Accepted ngay lập tức, xử lý ngầm qua QoS prefetch=1 và cách ly lỗi vào DLQ sau 3 lần thử" responseMeasure="T_ack &lt;= 120ms, 0% mất thông điệp, retry tối đa 3 lần trước khi vào DLQ" risks="Tràn VRAM GPU nếu prefetch &gt; 1" stimulus="Tải lên tệp âm thanh .wav/.mp3 dung lượng lớn" />
+        <qualityAttributes id="ASR-RAG-01" title="Độ chính xác trích dẫn và phân quyền Pre-filtering RAG (Lab 4)" qualityAttribute="Security" stakeholderRole="Bác sĩ và Quản trị viên An ninh" sourceOfStimulus="Truy vấn lâm sàng từ nhiều vai trò (Bác sĩ, Điều dưỡng, Bệnh nhân)" environment="Kho 5.000 phác đồ nội bộ với mức độ bảo mật khác nhau" architectureElements="AccessPolicy, VectorDBConnector, Qdrant 1.9, PIIRedactor" systemResponse="Áp dụng Metadata Pre-Filtering tại tầng Vector DB và che giấu PII trước khi đưa vào LLM" responseMeasure="0% Underrun do lọc sai tầng, 0% rò rỉ tài liệu vượt quyền, Citation accuracy &gt;= 95%" risks="Post-filtering gây thiếu hụt ngữ cảnh (Context Underrun)" stimulus="Gửi câu hỏi tìm kiếm phác đồ nhạy cảm" />
+        <qualityAttributes id="ASR-SAFE-01" title="Kiểm soát an toàn đa tác nhân và Sandbox cô lập (Lab 6)" qualityAttribute="Safety" stakeholderRole="Bác sĩ và Hội đồng Chuyên môn Bệnh viện" sourceOfStimulus="Lỗi công cụ ngoại vi, Prompt Injection hoặc mã Python độc hại do AI sinh" environment="Phiên xử lý đa tác nhân CAAN trong mạng LAN bệnh viện" architectureElements="ExecutionGovernor, Ephemeral Docker Sandbox, HITL Approval Gate" systemResponse="Chặn vòng lặp quá 5 bước, cô lập thực thi mã trong Docker không mạng và bắt buộc bác sĩ xác nhận ghi dữ liệu" responseMeasure="0% thực thi lệnh ngoài sandbox, 0% ghi dữ liệu không có HITL, timeout &lt;= 30s" risks="Ảo giác LLM tự ý ghi đè lịch khám/mổ" stimulus="Tác nhân AI nhận đầu vào độc hại hoặc gặp lỗi công cụ liên tiếp" />
+        <qualityAttributes id="ASR-OPS-01" title="Quản trị vận hành LLMOps, phát hiện Drift K-S và Rollback (Lab 7)" qualityAttribute="Modifiability" stakeholderRole="Kỹ sư MLOps và Quản trị viên Hệ thống" sourceOfStimulus="Cập nhật prompt/model hoặc thay đổi phân bố truy vấn thực tế (Data Drift)" environment="Vận hành liên tục Air-Gapped On-Premise" architectureElements="Model &amp; Prompt Registry, Golden Set Eval, TelemetryPrometheus, KSDriftMonitor, Rollback" systemResponse="Chặn phát hành nếu không đạt Golden Set, cảnh báo K-S Drift hàng ngày và hoàn nguyên tức thì về N-1" responseMeasure="Thời gian Rollback &lt;= 30s, phát hiện K-S Drift khi p &lt; 0.05 và D &gt; 0.15, 100% thay đổi lưu vết AILog" risks="Suy giảm chất lượng âm thầm (Silent Degradation) không được phát hiện" stimulus="Phát hành phiên bản mới hoặc biến động hành vi truy vấn lâm sàng" />
       </qualityAttributeContainer>
       <businessConstraintContainer>
         <businessConstraints id="BC-01" title="Ngân sách dự án tối đa 15,000 USD" description="Toàn bộ kinh phí dự án bị giới hạn ở mức 15,000 USD, loại trừ phương án thuê cloud GPU đắt đỏ và định hướng sử dụng tối đa phần mềm nguồn mở" />
@@ -59,6 +72,18 @@
         </viewInfos>
         <viewInfos title="Audio Upload Async Sequence">
           <view href="views/Sequence%20Async.asview#/0" />
+        </viewInfos>
+        <viewInfos title="RAG Pipeline View">
+          <view href="views/RAG%20Pipeline%20View.asview#/0" />
+        </viewInfos>
+        <viewInfos title="LLM Serving View">
+          <view href="views/LLM%20Serving%20View.asview#/0" />
+        </viewInfos>
+        <viewInfos title="CAAN Guardrails View">
+          <view href="views/CAAN%20Guardrails%20View.asview#/0" />
+        </viewInfos>
+        <viewInfos title="LLMOps Lifecycle View">
+          <view href="views/LLMOps%20Lifecycle%20View.asview#/0" />
         </viewInfos>
       </folders>
       <folders perspective="Physical">
@@ -119,6 +144,22 @@
       <mappings type="Non Hierarchy" rationale="Cơ chế Dead-Letter Exchange (DLX) của RabbitMQ được cụ thể hóa thành Dead-Letter Queue cách ly lỗi trong Sequence View.">
         <source xsi:type="model:Element" href="views/CC%20View.asview#/0/@viewItems.2"/>
         <target xsi:type="model:Element" href="views/Sequence%20Async.asview#/0/@viewItems.4"/>
+      </mappings>
+      <mappings type="Non Hierarchy" rationale="QueryOrchestrator trong Layered View được phân rã chi tiết luồng RAG Pre-filtering trong RAG Pipeline View.">
+        <source xsi:type="model:Element" href="views/Layered%20View.asview#/0/@viewItems.4"/>
+        <target xsi:type="model:View" href="views/RAG%20Pipeline%20View.asview#/0"/>
+      </mappings>
+      <mappings type="Non Hierarchy" rationale="LLM Serving Gateway trong Physical View được cụ thể hóa các chiến thuật Dynamic Batching và Circuit Breaker trong LLM Serving View.">
+        <source xsi:type="model:Element" href="views/Physical%20View.asview#/0/@viewItems.0"/>
+        <target xsi:type="model:View" href="views/LLM%20Serving%20View.asview#/0"/>
+      </mappings>
+      <mappings type="Non Hierarchy" rationale="Thành phần bảo vệ an toàn trong CC View mở rộng thành cơ chế ExecutionGovernor và Docker Sandbox trong CAAN Guardrails View.">
+        <source xsi:type="model:Element" href="views/CC%20View.asview#/0/@viewItems.1"/>
+        <target xsi:type="model:View" href="views/CAAN%20Guardrails%20View.asview#/0"/>
+      </mappings>
+      <mappings type="Non Hierarchy" rationale="Thực thể AILog trong Data Model là hạt nhân lưu vết cho toàn bộ vòng đời LLMOps Lifecycle View.">
+        <source xsi:type="model:Element" href="views/Data%20Model.asview#/0/@viewItems.4"/>
+        <target xsi:type="model:View" href="views/LLMOps%20Lifecycle%20View.asview#/0"/>
       </mappings>
     </mappingContainer><assignmentContainer>
       <assignments rationale="WebUIController tiếp nhận tải lên tệp bệnh án phi cấu trúc từ trình duyệt bác sĩ.">
@@ -244,6 +285,38 @@
       <assignments rationale="RabbitMQ 3.13 mã nguồn mở làm Message Broker phân tán.">
         <assignTo xsi:type="model:Element" href="views/CC%20View.asview#/0/@viewItems.2"/>
         <architecturalDriver xsi:type="model:TechnicalConstraint" href="#/0/@architecturalDriversSpec/@technicalConstraintContainer/@technicalConstraints.2"/>
+      </assignments>
+      <assignments rationale="VectorDBConnector nạp và truy vấn vector 768d trên Qdrant 1.9 kèm metadata allowed_role.">
+        <assignTo xsi:type="model:Element" href="views/RAG%20Pipeline%20View.asview#/0/@viewItems.1"/>
+        <architecturalDriver xsi:type="model:UseCase" href="#/0/@architecturalDriversSpec/@useCaseContainer/@useCases.6"/>
+      </assignments>
+      <assignments rationale="BatchScheduler gom lô động Batch=4 trên GPU RTX 4090 và CircuitBreaker chuyển hướng CPU Fallback.">
+        <assignTo xsi:type="model:Element" href="views/LLM%20Serving%20View.asview#/0/@viewItems.3"/>
+        <architecturalDriver xsi:type="model:UseCase" href="#/0/@architecturalDriversSpec/@useCaseContainer/@useCases.7"/>
+      </assignments>
+      <assignments rationale="ExecutionGovernor và Docker Sandbox kiểm soát thực thi đa tác nhân an toàn kết hợp HITL.">
+        <assignTo xsi:type="model:Element" href="views/CAAN%20Guardrails%20View.asview#/0/@viewItems.1"/>
+        <architecturalDriver xsi:type="model:UseCase" href="#/0/@architecturalDriversSpec/@useCaseContainer/@useCases.8"/>
+      </assignments>
+      <assignments rationale="Vòng lặp LLMOps kiểm định Golden Set, giám sát K-S Drift và hỗ trợ Rollback N-1.">
+        <assignTo xsi:type="model:Element" href="views/LLMOps%20Lifecycle%20View.asview#/0/@viewItems.4"/>
+        <architecturalDriver xsi:type="model:UseCase" href="#/0/@architecturalDriversSpec/@useCaseContainer/@useCases.9"/>
+      </assignments>
+      <assignments rationale="APIGateway và RabbitMQ đảm bảo phản hồi 202 Accepted &lt;= 120ms và cô lập lỗi vào DLQ.">
+        <assignTo xsi:type="model:Element" href="views/CC%20View.asview#/0/@viewItems.2"/>
+        <architecturalDriver xsi:type="model:QualityAttributeScenario" href="#/0/@architecturalDriversSpec/@qualityAttributeContainer/@qualityAttributes.3"/>
+      </assignments>
+      <assignments rationale="VectorDBConnector thực hiện Metadata Pre-Filtering trước HNSW trên Qdrant 1.9.">
+        <assignTo xsi:type="model:Element" href="views/RAG%20Pipeline%20View.asview#/0/@viewItems.1"/>
+        <architecturalDriver xsi:type="model:QualityAttributeScenario" href="#/0/@architecturalDriversSpec/@qualityAttributeContainer/@qualityAttributes.4"/>
+      </assignments>
+      <assignments rationale="Ephemeral Docker Sandbox và HITL Approval Gate bảo vệ an toàn thực thi và pháp lý lâm sàng.">
+        <assignTo xsi:type="model:Element" href="views/CAAN%20Guardrails%20View.asview#/0/@viewItems.2"/>
+        <architecturalDriver xsi:type="model:QualityAttributeScenario" href="#/0/@architecturalDriversSpec/@qualityAttributeContainer/@qualityAttributes.5"/>
+      </assignments>
+      <assignments rationale="Instant Rollback và K-S Drift Monitor duy trì chất lượng vận hành mô hình AI tại chỗ.">
+        <assignTo xsi:type="model:Element" href="views/LLMOps%20Lifecycle%20View.asview#/0/@viewItems.5"/>
+        <architecturalDriver xsi:type="model:QualityAttributeScenario" href="#/0/@architecturalDriversSpec/@qualityAttributeContainer/@qualityAttributes.6"/>
       </assignments>
     </assignmentContainer></model:ArchitectureStudioProject>
   <model:TypeRepository name="CUSTOM">

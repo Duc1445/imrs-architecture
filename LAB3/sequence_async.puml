@@ -67,9 +67,10 @@ Gateway --> Doc : 202 Accepted {"task_id": "tsk_8892", "status": "PENDING", "eta
 deactivate Gateway
 
 note over Doc, Gateway
-  <b>Độ trễ phản hồi cho bác sĩ cực thấp (Tack < 120ms)</b>:
-  Luồng chính (HTTP Worker Thread) được giải phóng ngay lập tức,
-  Triệt tiêu 100% tình trạng nghẽn luồng Blocked Threads, bác sĩ tiếp tục khám bệnh.
+  <b>Độ trễ phản hồi Server-side Ingestion (Tack < 120ms)</b>:
+  • Đo từ lúc Gateway nhận xong stream chunk đến khi phát sinh HTTP 202 Accepted.
+  • Chuỗi trễ: Stream SSD (30ms) + DB Insert (15ms) + MQ Publish (15ms) + Resp (5ms) = 65ms < 120ms.
+  • Luồng chính được giải phóng ngay lập tức (0 Blocked Threads), tách rời 15-30s Whisper STT ngầm.
 end note
 
 == Giai đoạn 2: Xử lý Giải mã Âm thanh Bất đồng bộ (Background Processing trên GPU RTX 4090) ==

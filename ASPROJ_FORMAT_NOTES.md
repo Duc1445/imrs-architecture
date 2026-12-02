@@ -1,4 +1,5 @@
 # TÀI LIỆU ĐẶC TẢ ĐỊNH DẠNG ARCHITECTURESTUDIO (ASPROJ_FORMAT_NOTES.md)
+
 **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế phần mềm (ĐH Duy Tân)  
 **Tác giả:** Trợ lý kỹ thuật AI Antigravity  
 **Nguồn gốc định dạng:** Trích xuất trực tiếp từ Metamodel chuẩn Eclipse EMF `model/ArchitectureStudio.ecore` trong tệp `plugins/architecturestudio.project_1.0.0.jar` và mã nguồn phân tích bytecode của `DocumentExporter.class` & `DocxDocumentExporterFormat.class`.
@@ -8,7 +9,9 @@
 ## 1. CẤU TRÚC GỐC VÀ CƠ CHẾ ĐỊNH DANH (ROOT STRUCTURE & URI FRAGMENTS)
 
 ### 1.1. Tệp Dự Án `LAB.asproj`
+
 Tệp `.asproj` là một tài liệu chuẩn **XMI 2.0 (XML Metadata Interchange)** của Eclipse Modeling Framework (EMF).
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:model="http://architecturestudio_project_model/1.0">
@@ -21,6 +24,7 @@ Tệp `.asproj` là một tài liệu chuẩn **XMI 2.0 (XML Metadata Interchang
   <model:TypeRepository name="CUSTOM">...</model:TypeRepository>
 </xmi:XMI>
 ```
+
 - Phần tử gốc: `<xmi:XMI>` chứa 2 đối tượng con cấp cao:
   - Vị trí `#/0`: `model:ArchitectureStudioProject`
   - Vị trí `#/1`: `model:TypeRepository`
@@ -36,6 +40,7 @@ Tệp `.asproj` là một tài liệu chuẩn **XMI 2.0 (XML Metadata Interchang
 ## 2. CẤU TRÚC TỆP KHUNG NHÌN `views/*.asview`
 
 Mỗi tệp `.asview` đại diện cho một bản vẽ trực quan trong ArchitectureStudio:
+
 - Phần tử gốc: `<xmi:XMI>` chứa 2 gốc độc lập:
   - Vị trí `#/0`: `<model:View>` (chứa dữ liệu ngữ nghĩa của bản vẽ: các Element, Group, Relationship).
   - Vị trí `#/1`: `<notation:Diagram>` (chứa dữ liệu hiển thị hình học Eclipse GMF: tọa độ x, y, width, height, đường nối bendpoints).
@@ -53,6 +58,7 @@ Mỗi tệp `.asview` đại diện cho một bản vẽ trực quan trong Archi
 ## 3. CƠ CHẾ GẮN KẾT KHUNG NHÌN VÀ PERSPECTIVES (`folderContainer`)
 
 Trong `LAB.asproj`, cây thư mục quản lý khung nhìn được định nghĩa trong `folderContainer`:
+
 ```xml
 <folderContainer>
   <!-- Static Perspective (Thư mục không có thuộc tính perspective) -->
@@ -78,6 +84,7 @@ Trong `LAB.asproj`, cây thư mục quản lý khung nhìn được định ngh�
   </folders>
 </folderContainer>
 ```
+
 > [!NOTE]
 > Khi xuất tài liệu từ ArchitectureStudio, nếu một perspective không có bất kỳ `viewInfos` nào, hệ thống sẽ xuất dòng thông báo: *"No views exist for this perspective"*. Do đó, việc khai báo đủ view cho cả 3 perspective (Static, Dynamic, Physical) là điều kiện tiên quyết để tài liệu xuất bản đầy đủ 100%.
 
@@ -86,6 +93,7 @@ Trong `LAB.asproj`, cây thư mục quản lý khung nhìn được định ngh�
 ## 4. CẤU TRÚC LIÊN KẾT MAPPINGS (`mappingContainer`)
 
 Theo Ecore Metamodel `ArchitectureStudio.ecore`:
+
 - Lớp `MappingContainer` chứa danh sách các phần tử `<mappings>`.
 - Lớp `Mapping` kế thừa từ `Assignable`:
   - `rationale`: Chuỗi lý do giải thích ánh xạ.
@@ -93,13 +101,15 @@ Theo Ecore Metamodel `ArchitectureStudio.ecore`:
   - `source`: Trỏ tới một đối tượng `Mappable` (Element, Group, Relationship, hoặc View).
   - `target`: Trỏ tới một đối tượng `Mappable`.
 
-### Các Ràng Buộc Kiểm Tra (Validation Constraints) Trích Xuất Từ Bytecode:
+### Các Ràng Buộc Kiểm Tra (Validation Constraints) Trích Xuất Từ Bytecode
+
 1. **`MappingSameViewConstraint`:** `source` và `target` của một Mapping **tuyệt đối không được nằm trong cùng một View**.
 2. **`MappingHierarchyConstraint`:** Nếu `type="Hierarchy"`, đối tượng `target` **bắt buộc phải là một View** (`views/*.asview#/0`).
 3. **`DecompositionConstraint`:** Phân rã phân cấp (`Hierarchy`) từ một phần tử sang một View chỉ được phép thực hiện giữa các view trong **cùng một Perspective** (ví dụ từ phần tử `IMRS` trong `System Context` tĩnh sang `Layered View` tĩnh).
 4. **`NonHierarchy` Mapping:** Dùng để ánh xạ tương đương giữa các thành phần ở các góc nhìn khác nhau (ví dụ: `RecordParser` trong `Layered View` tĩnh ánh xạ sang `TranscriptionWorker` trong `C&C View` động; hoặc `Database` sang máy chủ vật lý `Database Node`).
 
 **Ví dụ khai báo Mapping chuẩn XMI (Bắt buộc dùng child elements với `xsi:type`):**
+
 ```xml
 <mappingContainer>
   <!-- Hierarchical Mapping: Phân rã hệ thống IMRS cấp cao thành Kiến trúc phân lớp 4 tầng -->
@@ -115,8 +125,10 @@ Theo Ecore Metamodel `ArchitectureStudio.ecore`:
   </mappings>
 </mappingContainer>
 ```
+
 > [!CAUTION]
 > **Quy tắc sống còn của EMF XMI Parser đối với Mapping:**
+>
 > 1. `type`: Phải là `"Non Hierarchy"` (có khoảng trắng), KHÔNG dùng `"NonHierarchy"`. Ecore Literal quy định `literal="Non Hierarchy"`.
 > 2. `source` và `target`: Ecore khai báo kiểu là interface abstract `Mappable`. Vì EMF không thể khởi tạo interface, KHÔNG ĐƯỢC dùng dạng thuộc tính `source="..." target="..."` (sẽ gây lỗi `IllegalArgumentException: The class 'Mappable' is not a valid classifier`). Bắt buộc dùng thẻ con kèm `xsi:type="model:Element"` hoặc `xsi:type="model:View"`.
 
@@ -125,6 +137,7 @@ Theo Ecore Metamodel `ArchitectureStudio.ecore`:
 ## 5. CẤU TRÚC MA TRẬN TRUY VẾT (`assignmentContainer` & TRACEABILITY MATRIX)
 
 Theo Ecore Metamodel:
+
 - Lớp `AssignmentContainer` chứa danh sách `<assignments>`.
 - Lớp `Assignment`:
   - `rationale`: Chuỗi lý giải vì sao yêu cầu/thuộc tính này được thỏa mãn bởi thành phần thiết kế.
@@ -132,6 +145,7 @@ Theo Ecore Metamodel:
   - `assignTo`: Tham chiếu 1-1 tới một đối tượng `Assignable` (ViewItem, Element, Group, Relationship, hoặc Mapping).
 
 **Ví dụ khai báo Assignment chuẩn XMI (Bắt buộc dùng child elements với `xsi:type`):**
+
 ```xml
 <assignmentContainer>
   <!-- Gán UseCase UC01 vào WebUIController -->
@@ -147,6 +161,7 @@ Theo Ecore Metamodel:
   </assignments>
 </assignmentContainer>
 ```
+
 > [!CAUTION]
 > **Quy tắc sống còn của EMF XMI Parser đối với Assignment:**
 > Tương tự Mapping, `assignTo` (kiểu `Assignable`) và `architecturalDriver` (kiểu `ArchitecturalDriver`) là các interface/abstract class. Bắt buộc phải khai báo bằng thẻ con `<assignTo xsi:type="model:Element" href="..."/>` và `<architecturalDriver xsi:type="model:UseCase" href="..."/>` để EMF phân giải đúng class concrete, tránh văng lỗi `Invalid project file`.

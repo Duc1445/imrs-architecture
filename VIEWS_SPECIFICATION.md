@@ -10,7 +10,7 @@
 ## 1. TỔNG QUAN PHÂN BỔ KHUNG NHÌN THEO PERSPECTIVES
 
 | STT | Tên Khung Nhìn (View Title) | Perspective | Tệp Mô Hình (.asview) | Số Lượng Item | Phạm Vi Đánh Giá |
-|:---:|:---|:---:|:---|:---:|:---:|
+| :---: | :--- | :---: | :--- | :---: | :---: |
 | 1 | **System Context** | `Static` | [`views/System Context.asview`](./views/System%20Context.asview) | 19 items | Lab 1 |
 | 2 | **Layered View** | `Static` | [`views/Layered View.asview`](./views/Layered%20View.asview) | 20 items | Lab 2 |
 | 3 | **Class Diagram** | `Static` | [`views/Class Diagram.asview`](./views/Class%20Diagram.asview) | 10 items | Lab 2 |
@@ -24,10 +24,11 @@
 ## 2. DANH MỤC PHẦN TỬ VÀ QUAN HỆ CHI TIẾT TRONG TỪNG TỆP `.asview`
 
 ### 2.1. System Context View (`views/System Context.asview` — 19 items)
+
 *Định vị ranh giới tĩnh của hệ thống IMRS trong mạng nội bộ bệnh viện cô lập (Air-Gapped).*
 
 | Index | Loại Phần Tử (Type) | Tên Thành Phần (Name) | Trách Nhiệm Kiến Trúc (Responsibilities) & Ràng Buộc |
-|:---:|:---|:---|:---|
+| :---: | :--- | :--- | :--- |
 | `[0]` | Element (Actor) | **Quản trị viên CNTT (E-03)** | Vận hành cụm máy chủ, theo dõi nhật ký bảo mật AILog và xử lý cảnh báo khẩn cấp (ASR-SEC-01). |
 | `[1]` | Element (Actor) | **Bác sĩ (E-01)** | Người dùng lâm sàng: tải lên bệnh án, tra cứu phác đồ điều trị, đọc gợi ý AI và ghi âm lời dặn. |
 | `[2]` | Element (Actor) | **Bệnh nhân (E-02)** | Chủ thể dữ liệu y tế PII; dữ liệu nhân thân được mã hóa và bảo vệ nghiêm ngặt (TC-02). |
@@ -51,10 +52,11 @@
 ---
 
 ### 2.2. Layered View (`views/Layered View.asview` — 20 items)
+
 *Đặc tả cấu trúc phân lớp 4 tầng tĩnh tuân thủ nguyên tắc đóng một chiều (Strict Downward Layering).*
 
 | Index | Loại Phần Tử (Type) | Tên Thành Phần (Name) | Trách Nhiệm Kiến Trúc (Responsibilities) |
-|:---:|:---|:---|:---|
+| :---: | :--- | :--- | :--- |
 | `[0]` | Element (Component) | **WebUIController** | Tiếp nhận HTTP request từ trình duyệt, điều hướng giao diện và stream phản hồi AI. |
 | `[1]` | Element (Component) | **SpeechInterface** | Tiếp nhận thu âm trực tiếp, chuyển giao tệp âm thanh lời dặn sang pipeline bóc tách STT. |
 | `[2]` | Element (Component) | **RecordParser** | Bóc tách bệnh án phi cấu trúc và trích xuất thực thể y khoa (bệnh danh, tên thuốc, liều dùng). |
@@ -79,10 +81,11 @@
 ---
 
 ### 2.3. Class Diagram (`views/Class Diagram.asview` — 10 items)
+
 *Sơ đồ cấu trúc lớp chi tiết của phân hệ RecordParser ứng dụng mẫu thiết kế Strategy Pattern.*
 
 | Index | Loại Phần Tử (Type) | Tên Lớp (Name) | Trách Nhiệm Kiến Trúc (Responsibilities) |
-|:---:|:---|:---|:---|
+| :---: | :--- | :--- | :--- |
 | `[0]` | Element (Class) | **PatientRecord** | Lưu trữ hồ sơ bệnh án: mã hóa tệp thô AES-256, kiểm tra checksum SHA-256 và trạng thái xử lý. |
 | `[1]` | Element (Class) | **RecordParser** | Lớp điều phối chính: tiếp nhận bệnh án, tiền xử lý, gọi INERExtractor và xuất MedicalEntities. |
 | `[2]` | Element (Class) | **MedicalEntities** | Tập hợp danh sách các thực thể y khoa bóc tách được kèm điểm tin cậy, hỗ trợ xuất JSON/FHIR. |
@@ -97,10 +100,11 @@
 ---
 
 ### 2.4. Data Model (`views/Data Model.asview` — 11 items)
+
 *Sơ đồ thực thể dữ liệu quan hệ (ERD) với ký hiệu Crow's Foot và chuẩn hóa bảo vệ PII.*
 
 | Index | Loại Phần Tử (Type) | Tên Thực Thể (Name) | Trách Nhiệm & Các Thuộc Tính Khóa |
-|:---:|:---|:---|:---|
+| :---: | :--- | :--- | :--- |
 | `[0]` | Element (Entity) | **Patient** | Bệnh nhân: `id` (PK), `mrn` (Unique), `full_name_masked`, `phone_hash`, năm sinh, giới tính. |
 | `[1]` | Element (Entity) | **Doctor** | Bác sĩ / Cán bộ y tế: `id` (PK), `employee_code` (Unique), `full_name`, khoa phòng, vai trò. |
 | `[2]` | Element (Entity) | **MedicalRecord** | Hồ sơ bệnh án: `id` (PK), `patient_id` (FK), `doctor_id` (FK), `encrypted_raw_text`, `sanitized_text`, `parse_status`, `retry_count`. |
@@ -116,14 +120,15 @@
 ---
 
 ### 2.5. Component & Connector View (`views/CC View.asview` — 10 items)
+
 *Đặc tả cấu trúc tính toán thời gian chạy (Runtime Architecture) với các Ports và Connectors giao thức.*
 
 | Index | Loại Phần Tử (Type) | Tên Thành Phần (Name) | Trách Nhiệm Runtime & Giao Thức |
-|:---:|:---|:---|:---|
+| :---: | :--- | :--- | :--- |
 | `[0]` | Element (Component) | **WebClient** | Trình duyệt bác sĩ ghi âm, tải lên file audio và thực hiện polling nhận trạng thái cập nhật. |
 | `[1]` | Element (Component) | **APIGateway** | Reverse Proxy (FastAPI/Nginx) thẩm định JWT, lưu audio thô, publish event và phản hồi `202 Accepted` tức thì ($<120$ms). |
 | `[2]` | Element (Queue) | **MessageQueue (RabbitMQ)** | Message Broker phân tán, đệm thông điệp, điều tiết tải (Backpressure) và cách ly lỗi qua Dead-Letter Queue. |
-| `[3]` | Element (Worker Pool)| **TranscriptionWorker Pool** | Nhóm worker Python chạy ngầm thực thi mô hình Whisper Medium trên 1 GPU RTX 4090 với `prefetch=1` (TC-01). |
+| `[3]` | Element (Worker Pool) | **TranscriptionWorker Pool** | Nhóm worker Python chạy ngầm thực thi mô hình Whisper Medium trên 1 GPU RTX 4090 với `prefetch=1` (TC-01). |
 | `[4]` | Element (Database) | **Database (PostgreSQL 16)** | Hệ quản trị CSDL lưu trữ hồ sơ bệnh án, trạng thái PENDING/PROCESSING/COMPLETED và nhật ký kiểm toán. |
 | `[5]` | Relationship | Connector: HTTPS / REST | Giao tiếp đồng bộ Request-Response qua TLS 1.3 / TCP:443 (`[0]` $\rightarrow$ `[1]`). |
 | `[6]` | Relationship | Connector: AMQP 0-9-1 | Giao tiếp bất đồng bộ Publish qua TCP:5672 với `delivery_mode=2` (`[1]` $\rightarrow$ `[2]`). |
@@ -134,10 +139,11 @@
 ---
 
 ### 2.6. Asynchronous Sequence View (`views/Sequence Async.asview` — 12 items)
+
 *Sơ đồ tuần tự xử lý âm thanh bất đồng bộ 3 pha kết hợp cơ chế thử lại và Dead-Letter Queue.*
 
 | Index | Loại Phần Tử (Type) | Tên Thực Thể (Name) | Vai Trò Trong Chuỗi Tương Tác |
-|:---:|:---|:---|:---|
+| :---: | :--- | :--- | :--- |
 | `[0]` | Element (Actor) | **Doctor** | Bác sĩ điều trị gửi yêu cầu tải lên file âm thanh và kiểm tra tiến trình. |
 | `[1]` | Element (Boundary) | **API Gateway** | Tiếp nhận file, ghi nhận task PENDING, publish sự kiện và trả HTTP 202 Accepted ($<120$ms). |
 | `[2]` | Element (Queue) | **Audio Task Queue** | Hàng đợi RabbitMQ lưu trữ bền vững và phân phối task cho worker pool. |
@@ -154,10 +160,11 @@
 ---
 
 ### 2.7. Physical Deployment View (`views/Physical View.asview` — 8 items)
+
 *Đặc tả cấu trúc triển khai hạ tầng phần cứng nội bộ tuân thủ ngân sách BC-01, 1 GPU TC-01 và mạng Air-Gapped TC-02.*
 
 | Index | Loại Phần Tử (Type) | Tên Nút Triển Khai (Name) | Cấu Hình Kỹ Thuật & Ràng Buộc |
-|:---:|:---|:---|:---|
+| :---: | :--- | :--- | :--- |
 | `[0]` | Element (Node) | **AI Compute Node (GPU RTX 4090)** | Máy chủ AI chuyên dụng trang bị **1 GPU NVIDIA RTX 4090 (24GB VRAM)** (TC-01). Chạy Whisper & vLLM. |
 | `[1]` | Element (Node) | **Application Server Node** | Máy chủ ứng dụng (CPU 16 cores, 64GB RAM): chạy API Gateway, RabbitMQ Broker và MinIO. |
 | `[2]` | Element (Node) | **Database Server Node** | Máy chủ cơ sở dữ liệu độc lập (NVMe SSD RAID 10): chạy PostgreSQL 16 và Qdrant 1.9. |

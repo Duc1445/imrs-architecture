@@ -1,4 +1,5 @@
 # YÊU CẦU THỰC HÀNH LAB 6 (REQUIREMENTS)
+
 **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế phần mềm (Tích hợp AI/ML)  
 **Học phần:** Lab 6: AI-Assisted Architecture Evaluation — Đánh giá Kiến trúc Hệ Đa tác nhân (Multi-Agent) theo Phương pháp ATAM Rút Gọn  
 **Hệ thống mục tiêu:** Intelligent Medical Record System (IMRS) — Phân hệ CAAN  
@@ -7,6 +8,7 @@
 ---
 
 ## 1. MỤC TIÊU HỌC TẬP & THỜI LƯỢNG
+
 - **Thời lượng:** 5 Giờ.
 - **Chuẩn đầu ra (CLO Mapped):** CLO.3, CLO.5.
   - Hiểu sâu sắc kiến trúc điều phối hệ đa tác nhân (Multi-Agent Systems: Centralized Orchestrator, Tool Calling, Shared Memory / Blackboard, ReAct Loop).
@@ -19,6 +21,7 @@
 ---
 
 ## 2. DANH SÁCH NHIỆM VỤ THỰC HÀNH (CHECKLIST)
+
 - [x] **Nhiệm vụ 1: Trình bày kiến trúc và nhận diện Architectural Approaches**
   - [x] Mô tả kiến trúc ban đầu của Clinical Assistant Agent Network (CAAN) với 5 tác nhân: `OrchestratorAgent`, `SummaryAgent`, `DrugInteractionAgent`, `SchedulingAgent`, `DataAnalysisAgent` và `Redis` shared state.
   - [x] Xác định 4 Architectural Approaches chuẩn hóa: Orchestrator–Worker, Blackboard / Shared Repository, Tool Use (Function Calling), ReAct loop.
@@ -48,13 +51,14 @@
 ---
 
 ## 3. SẢN PHẨM BÀN GIAO (DELIVERABLES)
-1. [`LAB6/LAB6_EVALUATION_REPORT.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB6/LAB6_EVALUATION_REPORT.md): Báo cáo đánh giá kiến trúc toàn diện theo ATAM rút gọn.
-2. Quyết định kiến trúc ADR: [`adr/0004-guardrails-cho-he-da-tac-nhan.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/adr/0004-guardrails-cho-he-da-tac-nhan.md).
+
+1. [`LAB6/LAB6_EVALUATION_REPORT.md`](LAB6_EVALUATION_REPORT.md): Báo cáo đánh giá kiến trúc toàn diện theo ATAM rút gọn.
+2. Quyết định kiến trúc ADR: [`adr/0004-guardrails-cho-he-da-tac-nhan.md`](../adr/0004-guardrails-cho-he-da-tac-nhan.md).
 3. Thư mục cấu hình Sandbox:
-   - [`LAB6/sandbox/Dockerfile`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB6/sandbox/Dockerfile)
-   - [`LAB6/sandbox/run_sandbox.sh`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB6/sandbox/run_sandbox.sh)
-4. Script Python mô phỏng: [`LAB6/scripts/simulate_execution_governor.py`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB6/scripts/simulate_execution_governor.py).
+   - [`LAB6/sandbox/Dockerfile`](sandbox/Dockerfile)
+   - [`LAB6/sandbox/run_sandbox.sh`](sandbox/run_sandbox.sh)
+4. Script Python mô phỏng: [`LAB6/scripts/simulate_execution_governor.py`](scripts/simulate_execution_governor.py).
 5. Sơ đồ kiến trúc trước và sau cải tiến trong `LAB6/diagrams/`:
    - `caan_initial_architecture.puml` / `.png` / `.svg`
    - `caan_hardened_architecture.puml` / `.png` / `.svg`
-6. [`LAB6/REVIEW.md`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB6/REVIEW.md): Báo cáo tự chấm 100/100đ.
+6. [`LAB6/REVIEW.md`](REVIEW.md): Báo cáo tự chấm 100/100đ.

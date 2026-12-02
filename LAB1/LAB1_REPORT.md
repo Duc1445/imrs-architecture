@@ -12,7 +12,7 @@
 Toàn bộ các thực thể kiến trúc được quản lý tập trung trong tệp dự án dùng chung duy nhất [`LAB.asproj`](../LAB.asproj). Trong khuôn khổ Lab 1, hệ thống định vị 8 thực thể cốt lõi (`UCE01` $\rightarrow$ `UCE08`). *(Lưu ý: Tại Lab 3, để mô hình hóa tiến trình giải mã âm thanh bất đồng bộ, dự án được mở rộng thêm 3 thực thể `UCE09` AudioRecording, `UCE10` TranscriptionTask, và `UCE11` DeadLetterMessage, nâng tổng số lên 11 thực thể toàn vẹn).*
 
 | ID | Entity | Mô tả | Provide assumptions | Requires assumptions |
-|:---|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- | :--- |
 | UCE01 | **Patient** | Bệnh nhân được theo dõi và điều trị tại bệnh viện. | Cung cấp thông tin nhân khẩu học và triệu chứng lâm sàng | Dữ liệu được bảo vệ nghiêm ngặt theo luật an toàn PII |
 | UCE02 | **Doctor** | Bác sĩ hoặc nhân viên y tế có quyền tra cứu phác đồ và xử lý hồ sơ | Cung cấp yêu cầu chẩn đoán và xác nhận phác đồ điều trị | Hệ thống phản hồi nhanh với độ trễ thấp |
 | UCE03 | **MedicalRecord** | Hồ sơ bệnh án chi tiết qua từng đợt khám của bệnh nhân | Lưu trữ lịch sử điều trị và kết quả xét nghiệm | Bảo toàn tính toàn vẹn và phân quyền truy cập chặt chẽ |
@@ -75,7 +75,7 @@ Các ca sử dụng bám sát tệp dự án dùng chung [`LAB.asproj`](../LAB.a
 Các trường dưới đây phản ánh thông tin đã lưu trong `LAB.asproj`; Source, Stimulus, Artifact, Environment, Response và Response Measure là sáu thành phần của mỗi kịch bản.
 
 | Thành phần | ASR-PERF-01 (Hiệu năng RAG Query) | ASR-SEC-01 (Bảo mật PII & SQLi/Injection) | ASR-AVAIL-01 (Khả năng chịu lỗi Dịch vụ AI) |
-|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- |
 | **Quality Attribute** | Performance | Security | Availability |
 | **Stakeholder Role** | Bác sĩ điều trị | Quản trị viên an ninh thông tin | Bác sĩ và Quản trị viên hệ thống |
 | **Source** | Bác sĩ lâm sàng | Người dùng không có thẩm quyền hoặc tài khoản bị xâm nhập | Tiến trình / Dịch vụ LLM Serving nội bộ (vLLM / Ollama instance) |
@@ -91,7 +91,7 @@ Các trường dưới đây phản ánh thông tin đã lưu trong `LAB.asproj`
 ## 4. Ràng buộc Kỹ thuật (Technical Constraints - TCs)
 
 | Mã | Nội dung ràng buộc | Bản chất kỹ thuật & Tác động thiết kế |
-|:---:|:---|:---|
+| :---: | :--- | :--- |
 | **TC-01** | Hạ tầng 1 GPU NVIDIA RTX 4090 (24GB VRAM). | Hệ thống bắt buộc phải chạy trên cụm server nội bộ có sẵn 1 GPU RTX 4090 với 24GB VRAM, yêu cầu sử dụng mô hình lượng tử hóa và kỹ thuật dynamic batching. |
 | **TC-02** | Dữ liệu bệnh nhân tuyệt đối không ra ngoài internet. | Tuân thủ luật an toàn dữ liệu y tế (PII), toàn bộ hạ tầng xử lý phải đặt trong mạng nội bộ cô lập (air-gapped), cấm hoàn toàn các lời gọi API ra bên thứ ba. |
 | **TC-03** | Sử dụng hệ sinh thái công nghệ mã nguồn mở. | Ưu tiên sử dụng PostgreSQL, Qdrant/pgvector, Ollama/vLLM và Whisper để đảm bảo tự chủ kỹ thuật và không phát sinh phí license định kỳ. |
@@ -101,7 +101,7 @@ Các trường dưới đây phản ánh thông tin đã lưu trong `LAB.asproj`
 ## 5. Ràng buộc Kinh doanh (Business Constraints - BCs)
 
 | Mã | Nội dung ràng buộc | Bản chất nghiệp vụ & Tác động dự án |
-|:---:|:---|:---|
+| :---: | :--- | :--- |
 | **BC-01** | Ngân sách dự án tối đa 15,000 USD. | Toàn bộ kinh phí dự án bị giới hạn ở mức 15,000 USD, loại trừ phương án thuê cloud GPU đắt đỏ và định hướng sử dụng tối đa phần mềm nguồn mở. |
 | **BC-02** | Hoàn thành và kiểm thử lâm sàng trong 4 tháng. | Dự án phải hoàn thành và vượt qua đợt kiểm thử lâm sàng trong 4 tháng để kịp tiến độ đánh giá chuẩn quốc tế của bệnh viện. |
 
@@ -110,7 +110,9 @@ Các trường dưới đây phản ánh thông tin đã lưu trong `LAB.asproj`
 ## 6. Sơ đồ Ngữ cảnh Hệ thống (System Context Diagram — Chuẩn C4 Model Level 1)
 
 ### 6.1. Định vị Kiến trúc: System Context là Static Contextual View
+
 Trong các chuẩn kiến trúc phần mềm quốc tế (CMU SEI Views and Beyond) cũng như mô hình **C4 Model (Simon Brown)**:
+
 - **System Context Diagram** là góc nhìn **Tĩnh (Static / Structural Contextual Boundary View)**. Góc nhìn này xác định rõ ranh giới hệ thống (*System Boundary*), các tác nhân con người (*Persons / Actors*) tương tác với hệ thống, và các hệ thống bên ngoài (*External Software Systems*) cùng các giao thức tích hợp.
 - **Không phải Dynamic View**: Dynamic View đặc tả luồng thông điệp thời gian thực (sequence/activity/concurrency runtime trace). System Context không biểu diễn trình tự thời gian mà định nghĩa cấu trúc ranh giới tĩnh của hệ thống trong ngữ cảnh tổ chức.
 - **Cập nhật trong ArchitectureStudio**: Trong tệp dự án [`LAB.asproj`](../LAB.asproj), view `System Context` đã được chuyển chính xác vào danh mục **`Static` perspective** (thay vì `Dynamic`).
@@ -157,6 +159,7 @@ C4Context
 ### 6.3. Đặc tả C4-PlantUML (`system_context.puml`)
 
 Mã nguồn PlantUML chuẩn C4 được lưu tại [`system_context.puml`](./diagrams/puml/system_context.puml):
+
 ```plantuml
 @startuml C4_Elements
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
@@ -203,6 +206,7 @@ imrs ..[#red].. internet : "<color:red><b>[CẤM KẾT NỐI - TC-02 Air-Gapped]
 ### 6.4. Đặc tả LikeC4 DSL (`architecture.c4`)
 
 Mã nguồn LikeC4 DSL chuẩn hóa được lưu tại [`architecture.c4`](../architecture.c4):
+
 ```c4
 specification {
   element person {
@@ -251,9 +255,10 @@ views {
 ---
 
 ### 6.5. Tệp đồ họa xuất bản (Rendered Diagram)
+
 ![System Context Diagram for IMRS](./diagrams/png/System_Context_C4_Official.png)
 
 - **Ảnh độ phân giải cao PNG:** [`System_Context_C4_Official.png`](./diagrams/png/System_Context_C4_Official.png)
 - **Tài liệu nộp chính thức (Lưu trữ):** [L1_NGUYENTANDUC_6669.pdf](./assets/L1_NGUYENTANDUC_6669.pdf) | [L1_NGUYENTANDUC_6669.docx](./assets/L1_NGUYENTANDUC_6669.docx)
----
 
+---

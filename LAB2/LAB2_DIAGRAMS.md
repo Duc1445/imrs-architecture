@@ -1,11 +1,12 @@
 # BÁO CÁO THỰC HÀNH LAB 2: STATIC STRUCTURAL MODELING
+
 ## THIẾT KẾ KIẾN TRÚC TĨNH PHÂN LỚP VÀ MÔ ĐUN VỚI PLANTUML
 
 - **Môn học:** CMU-SE 403 - Kiến trúc và Thiết kế Phần mềm (Tích hợp AI/ML)
 - **Hệ thống mục tiêu:** Intelligent Medical Record System (IMRS) - Hệ thống Bệnh án Thông minh
 - **Sinh viên thực hiện:** Nguyễn Tấn Đức (Mã số: 6669)
 - **Tập tin báo cáo chính:** `LAB2/LAB2_DIAGRAMS.md`
-- **Tệp dự án ArchitectureStudio dùng chung:** [`../LAB.asproj`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB.asproj) (Bản sao: [`../LAB.asproject`](file:///e:/DAI%20HOC%20DUY%20TAN/CMU-SE%20403/LAB/LAB.asproject))
+- **Tệp dự án ArchitectureStudio dùng chung:** [`../LAB.asproj`](../LAB.asproj) (Bản sao: [`../LAB.asproject`](../LAB.asproject))
 - **Mục tiêu học tập (CLO Mapped):** CLO.3 — Sinh viên làm quen và làm chủ công cụ viết biểu đồ bằng mã nguồn (PlantUML); thiết kế cấu trúc phân rã module tĩnh (Decomposition View) và phân lớp (Layered View); thiết kế kiến trúc dữ liệu tĩnh (Data Model / ERD).
 
 ---
@@ -58,6 +59,7 @@ Theo yêu cầu chuẩn hóa kiến trúc cho hệ thống **Intelligent Medical
 ### 1.2. Nguyên tắc phân lớp một chiều (Strict Downward Layering)
 
 Kiến trúc phân lớp của IMRS tuân thủ nghiêm ngặt mô hình **Strict Closed Layering**:
+
 - **Giao tiếp một chiều tuyệt đối (`-down->`):** Mỗi tầng chỉ được phép phụ thuộc trực tiếp vào tầng kế tiếp ngay bên dưới nó. Tầng trên đóng vai trò Client sử dụng dịch vụ được công bố (Service Contract) của tầng dưới.
 - **Không có phụ thuộc ngược (No Upward Dependency):** Tầng dưới tuyệt đối không import, không gọi trực tiếp và không biết đến sự tồn tại của tầng trên (ví dụ: `Database Layer` và `Persistence Layer` hoàn toàn độc lập với `Presentation Layer`).
 - **Không có chu trình phụ thuộc chéo (No Cyclic Dependencies):** Không tồn tại bất kỳ vòng lặp phụ thuộc nào giữa các module xuyên tầng.
@@ -65,14 +67,16 @@ Kiến trúc phân lớp của IMRS tuân thủ nghiêm ngặt mô hình **Stric
 
 ### 1.3. Hình ảnh kết xuất sơ đồ phân lớp
 
-#### Bản vẽ C4 Level 3 Chuẩn hóa Figma (8K Ultra-HD & Vector SVG):
+#### Bản vẽ C4 Level 3 Chuẩn hóa Figma (8K Ultra-HD & Vector SVG)
+
 ![C4 Level 3 Layered Architecture Lab 2 Ultra HD](./c4_l3_layered_architecture_lab2_ultra_hd.png)
 *Hình 1a: Sơ đồ Kiến trúc Phân tầng IMRS (C4 Level 3 - Figma Canvas) — Chuẩn 8K Ultra-HD (8416x8640px), Legend 3 cột cân đối*
 
 - **Định dạng Vector SVG:** [`c4_l3_layered_architecture_lab2.svg`](./c4_l3_layered_architecture_lab2.svg) *(Mở bằng trình duyệt, vô hạn độ phân giải zoom không vỡ nét)*
 - **Định dạng Vector PDF in ấn (300 DPI):** [`c4_l3_layered_architecture_lab2_ultra_hd.pdf`](./c4_l3_layered_architecture_lab2_ultra_hd.pdf)
 
-#### Bản vẽ PlantUML Layered View:
+#### Bản vẽ PlantUML Layered View
+
 ![Layered Architectural View](./diagrams/png/layered_view.png)
 *Hình 1b: Sơ đồ Phân lớp Hệ thống IMRS (Layered View - PlantUML Rendering)*
 
@@ -276,7 +280,7 @@ Mã gợi ý ban đầu từ đề bài chỉ gồm các thuộc tính và phư�
 
 ![Static Class Diagram](./diagrams/png/class_diagram.png)
 
-*Hình 2: Sơ đồ Lớp Tĩnh của Phân hệ Xử lý Bệnh án RecordParser (Static Class Diagram)*
+Hình 2: Sơ đồ Lớp Tĩnh của Phân hệ Xử lý Bệnh án RecordParser (Static Class Diagram)
 
 ### 2.4. Mã nguồn PlantUML của Class Diagram (`class_diagram.puml`)
 
@@ -499,12 +503,12 @@ Mô hình dữ liệu tĩnh được thiết kế dựa trên tiêu chuẩn cơ 
    - Khóa chính: `id UUID <<PK>>`.
    - Khóa ngoại: `doctor_id UUID <<FK>>` (bắt buộc), `patient_id UUID <<FK, Nullable>>`, và `medical_record_id UUID <<FK, Nullable>>`. Việc cho phép `patient_id` và `medical_record_id` có giá trị Nullable cho phép hệ thống ghi nhật ký cả những câu hỏi tra cứu phác đồ chung (không gắn với hồ sơ cụ thể) lẫn các truy vấn tóm tắt hồ sơ chuyên biệt.
    - Đo lường chất lượng dịch vụ:
-     + `ttft_ms`: Thời gian bắt đầu phản hồi (Time-to-First-Token) để kiểm chứng kịch bản **ASR-PERF-01** (yêu cầu $\le 1.5\text{s}$).
-     + `total_latency_ms`: Tổng thời gian xử lý truy vấn AI.
-     + `prompt_tokens` & `completion_tokens`: Giám sát tài nguyên suy luận.
-     + `is_fallback`: Cờ đánh dấu truy vấn được phục vụ bởi mô hình CPU dự phòng khi LLM GPU chính bị ngắt kết nối (kiểm chứng kịch bản **ASR-AVAIL-01**).
-     + `security_alert_flag`: Cờ cảnh báo khi phát hiện các mẫu tấn công SQL Injection hoặc Prompt Injection (kiểm chứng kịch bản **ASR-SEC-01**).
-     + `retrieved_chunk_ids JSONB`: Danh sách các mã chunk vector phác đồ y khoa đã được trích xuất từ Qdrant để làm căn cứ nguồn (trích dẫn y khoa).
+     - `ttft_ms`: Thời gian bắt đầu phản hồi (Time-to-First-Token) để kiểm chứng kịch bản **ASR-PERF-01** (yêu cầu $\le 1.5\text{s}$).
+     - `total_latency_ms`: Tổng thời gian xử lý truy vấn AI.
+     - `prompt_tokens` & `completion_tokens`: Giám sát tài nguyên suy luận.
+     - `is_fallback`: Cờ đánh dấu truy vấn được phục vụ bởi mô hình CPU dự phòng khi LLM GPU chính bị ngắt kết nối (kiểm chứng kịch bản **ASR-AVAIL-01**).
+     - `security_alert_flag`: Cờ cảnh báo khi phát hiện các mẫu tấn công SQL Injection hoặc Prompt Injection (kiểm chứng kịch bản **ASR-SEC-01**).
+     - `retrieved_chunk_ids JSONB`: Danh sách các mã chunk vector phác đồ y khoa đã được trích xuất từ Qdrant để làm căn cứ nguồn (trích dẫn y khoa).
 
 4. **Các thực thể mở rộng đi kèm (`MedicalEntity`, `Doctor`):**
    - `MedicalEntity`: Lưu trữ từng thực thể lâm sàng bóc tách được (bệnh danh, thuốc, liều lượng, mã ICD-10) gắn với từng bệnh án.
@@ -513,7 +517,7 @@ Mô hình dữ liệu tĩnh được thiết kế dựa trên tiêu chuẩn cơ 
 ### 3.2. Mối liên kết khóa chính (PK), khóa ngoại (FK) và bội số quan hệ
 
 | Thực thể nguồn | Bội số | Thực thể đích | Bội số | Loại quan hệ | Ràng buộc Khóa ngoại (FK Constraint) |
-|:---|:---:|:---|:---:|:---|:---|
+| :--- | :---: | :--- | :---: | :--- | :--- |
 | **Patient** | 1 | **MedicalRecord** | 0..* | One-to-Many | `MedicalRecord.patient_id -> Patient.id (ON DELETE RESTRICT)` |
 | **Doctor** | 1 | **MedicalRecord** | 0..* | One-to-Many | `MedicalRecord.doctor_id -> Doctor.id (ON DELETE RESTRICT)` |
 | **MedicalRecord** | 1 | **MedicalEntity** | 0..* | One-to-Many | `MedicalEntity.medical_record_id -> MedicalRecord.id (ON DELETE CASCADE)` |
@@ -525,7 +529,7 @@ Mô hình dữ liệu tĩnh được thiết kế dựa trên tiêu chuẩn cơ 
 
 ![Data Model ERD](./diagrams/png/data_model.png)
 
-*Hình 3: Sơ đồ Quan hệ Thực thể Dữ liệu Tĩnh (Data Model - Entity Relationship Diagram)*
+Hình 3: Sơ đồ Quan hệ Thực thể Dữ liệu Tĩnh (Data Model - Entity Relationship Diagram)
 
 ### 3.4. Mã nguồn PlantUML của Data Model (`data_model.puml`)
 
@@ -671,14 +675,14 @@ endlegend
 Bản chú giải dưới đây định nghĩa chi tiết bản chất kỹ thuật, ý nghĩa toán học/ngữ nghĩa UML và các trường hợp áp dụng cụ thể trong hệ thống IMRS cho từng loại đường nối được sử dụng trong các sơ đồ:
 
 | Loại đường nối | Cú pháp PlantUML | Ký hiệu hình học | Bản chất ngữ nghĩa UML | Ứng dụng cụ thể trong IMRS |
-|:---|:---:|:---:|:---|:---|
+| :--- | :---: | :---: | :--- | :--- |
 | **Association (Liên kết)** | `A -- B` hoặc `A --> B` | Đường liền nét có hoặc không có mũi tên định hướng | Thể hiện mối liên kết ngữ nghĩa giữa hai lớp hoặc thực thể. Một lớp nắm giữ tham chiếu lâu dài tới đối tượng lớp kia. | `RecordParser --> MedicalEntities` (đối tượng parser điều hướng và quản lý tập kết quả thực thể). |
 | **Dependency (Phụ thuộc)** | `A ..> B` | Đường nét đứt có mũi tên đơn | Thể hiện quan hệ phụ thuộc tạm thời ("uses" / "calls"). Thay đổi trong định nghĩa của B có thể khiến A phải thay đổi, nhưng A không trực tiếp sở hữu vòng đời của B. | `RecordParser ..> PatientRecord` (parser nhận `PatientRecord` làm tham số đầu vào trong lời gọi phương thức `parseRecord`). |
 | **Realization (Hiện thực hóa)** | `A ..\|> B` | Đường nét đứt với đầu mũi tên tam giác rỗng | Thể hiện một lớp cụ thể cài đặt (implement) toàn bộ hợp đồng giao diện do một Interface trừu tượng quy định. | `LocalBERTExtractor ..\|> INERExtractor` (lớp giải thuật BioBERT hiện thực hóa interface bóc tách NER). |
 | **Composition (Hợp thành)** | `A *-- B` | Đường liền nét với hình thoi đặc ở đầu lớp chủ quản | Quan hệ sở hữu toàn thể - bộ phận có tính chất ràng buộc vòng đời tuyệt đối. Nếu đối tượng toàn thể bị hủy, đối tượng thành phần bị hủy theo. | `MedicalEntities *-- MedicalEntity` (danh sách thực thể thuộc về một phiên kết quả; nếu phiên kết quả bị xóa, các thực thể mất ý nghĩa độc lập). |
 | **Aggregation (Tổng hợp)** | `A o-- B` | Đường liền nét với hình thoi rỗng ở đầu lớp chủ quản | Quan hệ sở hữu toàn thể - bộ phận dạng lỏng lẻo ("has-a"). Đối tượng thành phần có thể tồn tại độc lập với đối tượng chứa nó. | `RecordParser o-- INERExtractor` (parser gắn kết với một engine NER; engine có thể được thay thế hoặc chia sẻ). |
 | **Downward Layering (Phân lớp một chiều)** | `LayerA -down-> LayerB` | Đường liền nét hướng xuống dưới | Quy ước giao tiếp một chiều nghiêm ngặt trong kiến trúc phân lớp. Tầng trên chỉ được phép gọi các API công khai của tầng dưới liền kề. | `WebUIController -down-> RecordParser`, `Persistence Layer -down-> Database Layer`. Cấm tuyệt đối chiều ngược lại. |
-| **Crow's Foot Relationship (Quan hệ CSDL)** | `||--o{` | Thanh đôi một đầu, ba chạc hình chân quạ có vòng tròn ở đầu kia | Biểu diễn quan hệ One-to-Zero-or-Many (1 đến 0..*) trong mô hình dữ liệu quan hệ (ERD). Phía thanh đôi là thực thể cha (bắt buộc duy nhất), phía chân quạ là thực thể con (có thể không có hoặc có nhiều). | `Patient ||--o{ MedicalRecord`: Một bệnh nhân có thể chưa có hoặc có nhiều bệnh án, nhưng mỗi bệnh án bắt buộc thuộc về đúng một bệnh nhân. |
+| **Crow's Foot Relationship (Quan hệ CSDL)** | `\|\|--o{` | Thanh đôi một đầu, ba chạc hình chân quạ có vòng tròn ở đầu kia | Biểu diễn quan hệ One-to-Zero-or-Many (1 đến 0..*) trong mô hình dữ liệu quan hệ (ERD). Phía thanh đôi là thực thể cha (bắt buộc duy nhất), phía chân quạ là thực thể con (có thể không có hoặc có nhiều). | `Patient \|\|--o{ MedicalRecord`: Một bệnh nhân có thể chưa có hoặc có nhiều bệnh án, nhưng mỗi bệnh án bắt buộc thuộc về đúng một bệnh nhân. |
 
 ---
 
@@ -687,15 +691,19 @@ Bản chú giải dưới đây định nghĩa chi tiết bản chất kỹ thu�
 Việc thiết kế cấu trúc tĩnh phân lớp (Layered View) và cấu trúc module hóa (Decomposition View) cho hệ thống **Intelligent Medical Record System (IMRS)** đóng vai trò quyết định trong việc thỏa mãn thuộc tính chất lượng **Khả năng Bảo trì và Tiến hóa (Modifiability)** theo tiêu chuẩn đánh giá của Viện Kỹ nghệ Phần mềm CMU SEI. Dưới đây là 4 luận điểm giải trình kiến trúc chuyên sâu:
 
 ### Đoạn 1: Phân tách mối quan tâm và cô lập tác động thay đổi qua kiến trúc Strict Layering
+
 Hệ thống áp dụng chiến thuật phân rã mô-đun (*Split Module*) và phân lớp đóng nghiêm ngặt (*Strict Closed Layering*), tạo ra ranh giới trừu tượng rõ rệt giữa Presentation Layer, Business Logic Layer, Persistence Layer và Database Layer. Nhờ nguyên tắc phụ thuộc một chiều (`-down->`), các quyết định thay đổi công nghệ ở tầng trên cùng (chẳng hạn như việc nâng cấp giao diện WebUI từ React sang Next.js, hoặc bổ sung giao diện giọng nói `SpeechInterface` cho bác sĩ di động) hoàn toàn không lan truyền hay gây ra bất kỳ tác động hồi quy nào tới logic bóc tách lâm sàng của `RecordParser` hay các thuật toán tra cứu RAG của `QueryOrchestrator`. Ngược lại, tầng Presentation không trực tiếp truy cập vào cơ sở dữ liệu, loại bỏ hoàn toàn nguy cơ rò rỉ các câu lệnh SQL hoặc lộ cấu trúc bảng ra ngoài giao diện người dùng. Sự cô lập này giúp giảm chi phí kiểm thử hồi quy (*Regression Testing Cost*) từ mức toàn hệ thống xuống mức từng module riêng biệt khi hệ thống phát triển tính năng mới.
 
 ### Đoạn 2: Trừu tượng hóa lưu trữ qua Persistence Layer và chiến thuật Use an Intermediary
+
 Persistence Layer đóng vai trò một phần tử trung gian (*Use an Intermediary*) để trừu tượng hóa toàn bộ cơ chế lưu trữ phía dưới thông qua `RelationalDBConnector` và `VectorDBConnector`. Trong bối cảnh ràng buộc kỹ thuật TC-03 và ngân sách dự án hạn hẹp BC-01 (\$15,000), hệ thống hiện sử dụng Qdrant làm kho lưu trữ vector độc lập. Tuy nhiên, nếu trong tương lai bệnh viện quyết định hợp nhất toàn bộ hạ tầng vào PostgreSQL bằng cách kích hoạt extension `pgvector` nhằm tiết kiệm tài nguyên quản trị và chi phí vận hành máy chủ, đội ngũ kỹ sư chỉ cần điều chỉnh mã nguồn nội bộ bên trong `VectorDBConnector` (chuyển đổi endpoint từ gRPC Qdrant sang SQL query pgvector) mà **không phải sửa đổi bất kỳ một dòng mã nào** trong `QueryOrchestrator` ở tầng Business Logic. Tương tự, nếu cơ sở dữ liệu quan hệ cần chuyển từ PostgreSQL cục bộ sang cơ sở dữ liệu phân tán (như CockroachDB), chỉ có `RelationalDBConnector` cần thay đổi driver kết nối.
 
 ### Đoạn 3: Ứng dụng Strategy Pattern và trì hoãn ràng buộc để dễ dàng nâng cấp mô hình AI
+
 Tại tầng nghiệp vụ, module `RecordParser` được thiết kế theo nguyên lý Đảo ngược phụ thuộc (Dependency Inversion Principle) và mẫu thiết kế Chiến lược (*Strategy Pattern*). Thay vì gắn cứng mã nguồn vào một thư viện NER cụ thể, `RecordParser` giao tiếp với engine bóc tách thông qua interface trừu tượng `INERExtractor`. Lớp `LocalBERTExtractor` chỉ là một hiện thực cụ thể (`realization`) thực thi mô hình BioBERT trên GPU 4090. Khi các mô hình ngôn ngữ y khoa tiên tiến hơn ra đời (ví dụ: các mô hình chuyên biệt tiếng Việt như ViHealthBERT hoặc các mô hình lượng tử hóa 4-bit mới), lập trình viên chỉ cần tạo thêm một lớp hiện thực mới (ví dụ: `VietnameseClinicalExtractor ..|> INERExtractor`) và cấu hình đưa vào `RecordParser` qua phương thức `setExtractionEngine()`. Chiến thuật trì hoãn ràng buộc (*Defer Binding*) này cho phép hệ thống liên tục nâng cấp độ chính xác nhận diện thực thể mà không phá vỡ cấu trúc của đối tượng kết quả `MedicalEntities`, đảm bảo tuổi thọ kiến trúc lâu dài cho dự án.
 
 ### Đoạn 4: Bảo vệ an toàn dữ liệu PII và kiểm toán truy vết gắn liền với kiến trúc dữ liệu
+
 Kiến trúc tĩnh giải quyết trọn vẹn sự đánh đổi giữa tính tiện ích của AI và ràng buộc an toàn dữ liệu y tế quốc gia (TC-02, ASR-SEC-01). Bằng việc đặt module `PIIRedactor` như một bộ lọc bắt buộc trong tầng Business Logic, mọi văn bản bệnh án đều phải đi qua bước khử định danh trước khi lưu trữ hoặc chuyển sang module AI. Đồng thời, trong mô hình dữ liệu tĩnh, bảng `Patient` được thiết kế chỉ lưu trữ dữ liệu đã che giấu (`full_name_masked`, `phone_hash`), trong khi bảng `AILog` được thiết kế độc lập với các trường chỉ số hiệu năng cụ thể (`ttft_ms`, `is_fallback`, `security_alert_flag`). Thiết kế này vừa bảo toàn tính toàn vẹn dữ liệu cho hoạt động khám chữa bệnh, vừa cung cấp khả năng quan sát (Observability) và kiểm toán (Auditability) minh bạch. Khi các cơ quan quản lý y tế ban hành quy định bảo mật mới, quản trị viên chỉ cần cập nhật danh mục quy tắc regex và từ điển trie bên trong `PIIRedactor` mà không phải tái cấu trúc lại toàn bộ lược đồ cơ sở dữ liệu của bệnh viện.
 
 ---
@@ -703,7 +711,7 @@ Kiến trúc tĩnh giải quyết trọn vẹn sự đánh đổi giữa tính t
 ## 6. Tổng Kết Danh Mục Sản Phẩm Trong Thư Mục `LAB2/`
 
 | STT | Tên tập tin | Định dạng | Trách nhiệm & Mô tả nội dung |
-|:---:|:---|:---:|:---|
+| :---: | :--- | :---: | :--- |
 | 1 | `LAB2/LAB2_DIAGRAMS.md` | Markdown | **Tài liệu nộp bài chính thức** của Lab 2 chứa đầy đủ mã nguồn PlantUML, hình ảnh kết xuất, bản chú giải Legend và 4 đoạn văn giải trình Modifiability chuyên sâu. |
 | 2 | `LAB2/diagrams/puml/layered_view.puml` | PlantUML | Mã nguồn sơ đồ phân lớp hệ thống thể hiện 4 tầng (Presentation, Business Logic, Persistence, Database) và các đường giao tiếp một chiều `-down->`. |
 | 3 | `LAB2/diagrams/png/layered_view.png` | PNG (Raster) | Hình ảnh kết xuất chất lượng cao của Sơ đồ Phân lớp Hệ thống (Layered View). |
