@@ -32,24 +32,30 @@ Khung nhìn LLMOps được thiết kế theo vòng đời khép kín hoàn toà
 
 ![Vòng đời Vận hành LLMOps IMRS](./diagrams/png/llmops_lifecycle.png)
 
-- **Mã nguồn sơ đồ:** [`llmops_lifecycle.puml`](./diagrams/puml/llmops_lifecycle.puml) | **Vector SVG:** [`llmops_lifecycle.svg`](./diagrams/svg/llmops_lifecycle.svg)
+![Kiến trúc Khép kín LLMOps Figma](./diagrams/figma_c4_llmops.png)
+
+- **Mã nguồn & Ảnh sơ đồ:** [`llmops_lifecycle.puml`](./diagrams/puml/llmops_lifecycle.puml) | **Vector SVG (PlantUML):** [`llmops_lifecycle.svg`](./diagrams/svg/llmops_lifecycle.svg) | **Vector SVG (Figma C4):** [`figma_c4_llmops.svg`](./diagrams/svg/figma_c4_llmops.svg) | **PNG Figma:** [`figma_c4_llmops.png`](./diagrams/figma_c4_llmops.png)
 
 ### 2.1. Các thành phần và ngưỡng kiểm soát chính
 
 1. **Model & Prompt Registry:** Quản lý phiên bản mô hình LLM/Embedding và các tệp system prompt YAML trên **MLflow 2.x + Git nội bộ**, gắn mã băm SHA-256 để truy vết chính xác phiên bản nào đã sinh ra câu trả lời trong `ai_audit_logs`.
-2. **Pre-Deployment Evaluation Gate (Golden Set):** Mọi thay đổi mô hình hoặc prompt đều phải vượt qua bộ kiểm thử 200 ca lâm sàng mẫu trước khi được phép phát hành:
+2. **Pre-Deployment Evaluation Gate (Golden Set):** Mọi thay đổi mô hình hoặc prompt đều phải vượt qua bộ kiểm thử **200 ca lâm sàng mẫu** (140 câu tra cứu phác đồ có trích dẫn, 40 câu ngoài phạm vi / trái thẩm quyền, 20 câu bẫy Prompt Injection) trước khi được phép phát hành:
    - `Faithfulness >= 0.85`
-   - `Hallucination Rate <= 0.05`
-   - `Latency p95 <= 1.5s`
-3. **Human Approval & Rollback:** Sau khi đạt ngưỡng Golden Set, Kỹ sư AI / Kiến trúc sư thực hiện phê duyệt thủ công (Human Approval) để đẩy cấu hình sang `LLM Serving Gateway`. Nếu phát sinh bất thường sau triển khai, hệ thống hỗ trợ **Rollback tức thời** về phiên bản ổn định liền trước.
-4. **Telemetry & Alerting:** Giám sát liên tục qua Prometheus, Grafana và Loki với các ngưỡng cảnh báo:
-   - `TTFT > 1.5s` hoặc `p95 Latency > 2.0s`
-   - `Fallback Rate > 5%` trong 5 phút liên tiếp
-   - `Average Agent Steps > 4` (tiệm cận ngưỡng cứng `MAX_GOVERNOR_LOOPS = 5`)
-   - `Negative Doctor Feedback > 10%` theo ngày
+   - `Hallucination Rate <= 0.05` (`<= 5.0%`)
+   - `Citation Accuracy >= 95.0%`
+   - `Từ chối câu hỏi ngoài phạm vi / trái quyền >= 98.0%`
+   - `Rò rỉ PII / vượt thẻ <untrusted_clinical_data> = 0.0%`
+   - `TTFT p95 <= 1.50 s` (theo ASR-PERF-01)
+3. **Human Approval & Rollback:** Sau khi đạt ngưỡng Golden Set, Kỹ sư AI / Kiến trúc sư thực hiện phê duyệt thủ công (Human Approval) để đẩy cấu hình sang `LLM Serving Gateway`. Nếu phát sinh bất thường sau triển khai, hệ thống hỗ trợ **Rollback tức thời (`<= 30s`)** về phiên bản ổn định liền trước.
+4. **Telemetry & Alerting:** Giám sát liên tục qua Prometheus, Grafana, Loki và bảng `AILog` với hai mức ngưỡng thống nhất cùng [`docs/SAD.md`](../docs/SAD.md):
+   - `TTFT p95 (RAG)`: Warn `> 1.40 s` / Critical `> 1.50 s`
+   - `Độ trễ phản hồi p95`: Warn `> 2.00 s` (RAG đơn) / `> 3.50 s` (toàn luồng); Critical `> 4.00 s`
+   - `Fallback Rate (CPU)`: Warn `> 2.0%` / Critical `> 5.0%` trong 5 phút liên tiếp
+   - `Average Agent Steps`: Warn `> 3.5 bước` / Critical `> 4.0 bước` (tiệm cận ngưỡng cứng `MAX_GOVERNOR_LOOPS = 5`)
+   - `Negative Doctor Feedback`: Warn `> 5.0%` / Critical `> 10.0%` theo ngày
 5. **Phát hiện trôi lệch dữ liệu (Data Drift) bằng kiểm định Kolmogorov–Smirnov:**
-   - Định kỳ so sánh phân phối độ dài và chủ đề câu hỏi lâm sàng giữa giai đoạn tham chiếu (Baseline) và giai đoạn hiện tại (Current) bằng script [`simulate_ks_drift.py`](./scripts/simulate_ks_drift.py).
-   - Khi `p_value < 0.05`, hệ thống bác bỏ giả thuyết $H_0$, phát cảnh báo Data Drift để kích hoạt chu trình hậu kiểm, bổ sung Golden Set và tái chỉ mục Qdrant.
+   - Định kỳ so sánh phân phối truy vấn lâm sàng giữa giai đoạn tham chiếu (`Baseline`, $n = 120$) và giai đoạn hiện tại (`Current`, $n = 120$) bằng script thuần thư viện chuẩn [`simulate_ks_drift.py`](./scripts/simulate_ks_drift.py).
+   - Khi `p_value < 0.05` và `d_stat > 0.15`, hệ thống bác bỏ giả thuyết $H_0$, phát cảnh báo Data Drift để kích hoạt chu trình hậu kiểm, bổ sung Golden Set và tái chỉ mục Qdrant.
 
 ---
 
@@ -59,6 +65,7 @@ Hệ thống tài liệu được quản lý như mã nguồn (Docs-as-Code) v�
 
 1. **Cấu hình Markdownlint:**
    - [`.markdownlint.jsonc`](../.markdownlint.jsonc) thiết lập `{"MD013": false}` để không giới hạn độ dài dòng đối với các bảng kiến trúc và đường dẫn dài.
+   - [`.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc) ánh xạ cấu hình `config` và danh sách `ignores` cho `markdownlint-cli2`.
    - [`.markdownlintignore`](../.markdownlintignore) loại trừ các thư mục tham chiếu và lưu trữ (`.agents/`, `ArchitectureStudio1/`, `_archive/`, `SUBMISSION/`, `tests/`, `.worktrees/`).
 2. **Workflow GitHub Actions ([`docs-check.yml`](../.github/workflows/docs-check.yml)):**
    - Tự động kích hoạt khi `push` vào `main` hoặc mở `pull_request`.
@@ -72,3 +79,4 @@ Hệ thống tài liệu được quản lý như mã nguồn (Docs-as-Code) v�
 
 - **Kiểm tra chéo & Liên kết khả chuyển:** Toàn bộ liên kết nội bộ trong tài liệu Lab 7 sử dụng đường dẫn tương đối (`../docs/SAD.md`, `../AI_LOG.md`, `./diagrams/png/llmops_lifecycle.png`), loại bỏ hoàn toàn đường dẫn tuyệt đối theo hệ điều hành cục bộ.
 - **Nhật ký AI & Phản tư:** Đã cập nhật [`AI_LOG.md`](../AI_LOG.md) với 6 mục tương tác chuyên sâu cho Lab 7 (`L7-01` đến `L7-06`), nâng tổng số lượt tương tác chuỗi Lab 4–7 lên **27 mục**, kèm bài phản tư 1 trang đúc kết giới hạn của AI và trách nhiệm của kiến trúc sư phần mềm.
+- **Trạng thái kiểm định nội bộ vs Tác vụ GitHub ngoài repo:** Mọi kiểm tra cục bộ (`markdownlint-cli2` 0 lỗi, kiểm tra ADR 4 mục, quét khóa bí mật, `pytest`, kiểm định `LAB.asproj`) đã chạy đạt hoàn toàn trên máy cục bộ. Hai đầu việc cần tương tác GitHub bên ngoài — gồm chạy workflow CI thật trên GitHub Actions (`ci_fail` / `ci_pass`) và mở Peer Review PR chéo ngoài (`>= 5` comments) — đang được giữ ở trạng thái **chờ phê duyệt Gate 5 của người dùng** trước khi đẩy mã lên remote.

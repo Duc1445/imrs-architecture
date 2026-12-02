@@ -22,6 +22,7 @@ timeout 30s docker run --rm \
     --pids-limit=32 \
     --security-opt=no-new-privileges:true \
     --cap-drop=ALL \
+    --user sandbox \
     -v "$SCRIPT_PATH":/app/script.py:ro \
     imrs-python-sandbox:latest /app/script.py
 
@@ -29,7 +30,7 @@ timeout 30s docker run --rm \
 # BẢNG GIẢI THÍCH CHI TIẾT CÁC THAM SỐ VÀ MỐI ĐE DỌA ĐƯỢC CHẶN ĐỨNG:
 # ------------------------------------------------------------------------------
 # 1. --rm: Tự động hủy và xóa sạch container ngay sau khi thực thi xong (triệt tiêu mã tồn dư).
-# 2. --net=none: Cắt đứt 100% kết nối mạng (cấm cả inbound và outbound).
+# 2. --network none: Cắt đứt 100% kết nối mạng (cấm cả inbound và outbound).
 #    -> CHỐNG: Đánh cắp dữ liệu ra ngoài (Data Exfiltration / Reverse Shell / Phishing).
 # 3. --read-only: Khóa toàn bộ hệ thống tệp gốc (Root Filesystem) ở chế độ chỉ đọc.
 #    -> CHỐNG: Ghi đè mã độc, cài đặt backdoor hoặc sửa đổi tệp hệ thống.
@@ -43,6 +44,6 @@ timeout 30s docker run --rm \
 #    -> CHỐNG: Lợi dụng các lỗ hổng setuid/setgid để chiếm quyền root.
 # 8. --cap-drop=ALL: Tước bỏ toàn bộ Linux Capabilities của kernel (chặn chroot, ptrace, raw socket...).
 #    -> CHỐNG: Thoát hộp cát container (Container Escape).
-# 9. --user=sandbox: Chạy dưới định danh non-root của tài khoản "sandbox".
+# 9. --user sandbox: Chạy dưới định danh non-root của tài khoản "sandbox".
 # 10. -v "$SCRIPT_PATH":/app/script.py:ro: Chỉ mount duy nhất tệp kịch bản cần chạy ở chế độ CHỈ ĐỌC (ro).
 # ==============================================================================

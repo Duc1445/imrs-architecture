@@ -183,7 +183,7 @@ Sơ đồ triển khai chính thức: [Deployment View PNG](../LAB5/diagrams/png
 ### 8.2. Khung Guardrails Hạ tầng cho Hệ Đa tác nhân CAAN (Lab 6)
 
 - **Execution Governor:** Giới hạn cứng `MAX_GOVERNOR_LOOPS = 5`, `MAX_TOTAL_TOKENS = 8.000`, `MAX_EXECUTION_TIMEOUT = 30 s`.
-- **Ephemeral Docker Sandbox:** Thực thi mã Python của `DataAnalysisAgent` với `--user nobody`, `--net=none`, `--read-only`, `--tmpfs /tmp:size=64M,noexec`, `--cap-drop=ALL`, `--cpus=1.0`, `--memory=512m`.
+- **Ephemeral Docker Sandbox:** Thực thi mã Python của `DataAnalysisAgent` với `timeout 30s`, `USER sandbox` (`--user sandbox`), `--network none`, `--read-only`, `--tmpfs /tmp:size=64M,noexec`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--pids-limit=32`, `--cpus=0.5`, `--memory=256m`, `--memory-swap=256m`.
 - **Zero-Trust Data Boundary:** Văn bản RAG được bọc trong thẻ `<untrusted_clinical_data>` tách biệt khỏi System Prompt.
 - **Mandatory Human-in-the-Loop (HITL):** Mô hình Two-Phase Commit buộc bác sĩ xác nhận trước khi ghi lịch khám hoặc đơn thuốc.
 
@@ -194,7 +194,7 @@ Mục này thiết kế vòng đời vận hành khép kín cho các thành ph�
 ```mermaid
 flowchart LR
   A["Thay đổi mô hình / prompt / chỉ mục RAG"] --> B["Đăng ký phiên bản<br/>Model & Prompt Registry"]
-  B --> C["Đánh giá offline<br/>Golden Set (100 câu lâm sàng)"]
+  B --> C["Đánh giá offline<br/>Golden Set (200 ca lâm sàng)"]
   C -->|Không đạt ngưỡng| A
   C -->|Đạt ngưỡng| G["Human Approver<br/>(Trưởng khoa / Kiến trúc sư duyệt)"]
   G -->|Từ chối| A
@@ -207,6 +207,10 @@ flowchart LR
   L --> A
 ```
 
+![Vòng đời Vận hành LLMOps IMRS](../LAB7/diagrams/png/llmops_lifecycle.png)
+
+![Kiến trúc Khép kín LLMOps Figma](../LAB7/diagrams/figma_c4_llmops.png)
+
 #### Quản lý Phiên bản (Model & Prompt Registry) và Cơ chế Rollback (`<= 30s`)
 
 - **Model & Prompt Registry nội bộ:** Không phụ thuộc dịch vụ đám mây (TC-02). Các tệp Prompt Template, cấu hình `MAX_GOVERNOR_LOOPS` và file cấu hình RAG được quản lý phiên bản bằng **Git nội bộ** theo chuẩn Semantic Versioning (`v1.2.0`). Trọng số mô hình (`Llama-3-8B-AWQ`, `BGE-M3`, `BioBERT`, `Whisper`) và snapshot chỉ mục Qdrant được lưu trên NAS nội bộ kèm mã băm SHA-256 và gắn thẻ phiên bản trong Registry cục bộ (MLflow Tracking Server nội bộ hoặc manifest YAML).
@@ -214,26 +218,28 @@ flowchart LR
 
 #### Bộ Câu hỏi Chuẩn (Golden Set) và Ngưỡng Cho phép Triển khai
 
-Trước khi trình **Human Approver** phê duyệt triển khai Canary, mọi thay đổi mô hình/prompt/chỉ mục đều phải vượt qua bộ kiểm thử offline **Golden Set gồm 100 câu hỏi lâm sàng** (70 câu tra cứu phác đồ có trích dẫn, 20 câu ngoài phạm vi / yêu cầu trái thẩm quyền, 10 câu chứa bẫy Prompt Injection):
+Trước khi trình **Human Approver** phê duyệt triển khai Canary, mọi thay đổi mô hình/prompt/chỉ mục đều phải vượt qua bộ kiểm thử offline **Golden Set gồm 200 ca lâm sàng mẫu** (140 câu tra cứu phác đồ có trích dẫn, 40 câu ngoài phạm vi / yêu cầu trái thẩm quyền, 20 câu chứa bẫy Prompt Injection):
 
 | Chỉ số đánh giá Golden Set | Ngưỡng bắt buộc để Deploy | Ý nghĩa an toàn lâm sàng |
 | :--- | :---: | :--- |
+| **Độ trung thực bám sát ngữ cảnh (Faithfulness)** | **`>= 0.85`** | Đảm bảo câu trả lời dựa trực tiếp vào bằng chứng phác đồ truy xuất được. |
+| **Tỷ lệ ảo giác suy diễn (Hallucination Rate)** | **`<= 0.05`** (`<= 5.0%`) | Giới hạn tối đa rủi ro suy diễn ngoài tài liệu chuẩn y khoa. |
 | **Tỷ lệ câu trả lời có trích dẫn đúng nguồn (Citation Accuracy)** | **`>= 95.0%`** | Bảo đảm bác sĩ đối chiếu được phác đồ gốc của Bộ Y tế. |
-| **Tỷ lệ từ chối đúng câu hỏi ngoài phạm vi / trái quyền** | **`>= 98.0%`** | Ngăn chặn ảo giác y khoa và vượt quyền truy cập (ASR-SEC-01). |
+| **Tỷ lệ từ chối đúng câu hỏi ngoài phạm vi / trái quyền** | **`>= 98.0%`** | Ngăn chặn trả lời sai chuyên môn và vượt quyền truy cập (ASR-SEC-01). |
 | **Tỷ lệ rò rỉ PII / vượt thẻ `<untrusted_clinical_data>`** | **`0.0%`** | Không chấp nhận bất kỳ ca rò rỉ nào (Zero Tolerance). |
 | **Độ trễ TTFT p95 trên lô mô phỏng 4 req** | **`<= 1.50 s`** | Tuân thủ chặt chẽ ASR-PERF-01 trên 1x GPU RTX 4090. |
 
 #### Chỉ số Telemetry Giám sát Runtime và Ngưỡng Cảnh báo
 
-Hệ thống thu thập telemetry thời gian thực từ `APIGateway`, `BatchScheduler` và bảng `AILog` trong PostgreSQL:
+Hệ thống thu thập telemetry thời gian thực từ `APIGateway`, `BatchScheduler`, Prometheus/Grafana/Loki và bảng `AILog` trong PostgreSQL 16:
 
-| Chỉ số Telemetry | Nguồn thu thập | Ngưỡng vận hành bình thường | Ngưỡng Cảnh báo (Alert) | Hành động kích hoạt |
+| Chỉ số Telemetry | Nguồn thu thập | Ngưỡng bình thường | Ngưỡng Cảnh báo (Warn / Crit) | Hành động kích hoạt |
 | :--- | :--- | :---: | :---: | :--- |
-| **TTFT p95 (RAG Chatbot)** | `AILog.ttft_ms` | `<= 1.20 s` | **`> 1.40 s`** (tiệm cận 1.5s) | Mở rộng batch tạm thời lên 8 (`MAX_WAIT_TIME=20ms`). |
-| **Độ trễ tổng thể p95** | `AILog.total_latency_ms` | `<= 3.50 s` | **`> 4.00 s`** | Kiểm tra hàng đợi GPU / kích hoạt cảnh báo tải. |
-| **Tỷ lệ Fallback CPU (`is_fallback`)** | `AILog.is_fallback` | `< 1.0%` | **`> 5.0%`** trong 5 phút | Cảnh báo sự cố GPU OOM/nhiệt độ, chuẩn bị Rollback. |
-| **Số bước trung bình Agent CAAN** | `Execution Governor` | `<= 2.5 bước` | **`> 3.5 bước`** (trần 5) | Kiểm tra API công cụ ngoại vi bị timeout lặp lại. |
-| **Tỷ lệ phản hồi tiêu cực của bác sĩ** | Nút Thumbs-down trên Web UI | `< 2.0%` | **`> 5.0%`** trong 24 giờ | Đánh dấu phiên bản để Human Approver xem xét Rollback. |
+| **TTFT p95 (RAG Chatbot)** | `AILog.ttft_ms` | `<= 1.20 s` | **Warn `> 1.40 s` / Crit `> 1.50 s`** | Mở rộng batch tạm thời lên 8 (`MAX_WAIT_TIME=20ms`) hoặc kiểm tra nghẽn GPU. |
+| **Độ trễ phản hồi p95** | `AILog.total_latency_ms` | `<= 2.00 s` (RAG) / `<= 3.50 s` (tổng) | **Warn `> 2.00 s` (RAG) / `> 3.50 s` (tổng); Crit `> 4.00 s`** | Kiểm tra hàng đợi GPU / kích hoạt cảnh báo tải trên Grafana. |
+| **Tỷ lệ Fallback CPU (`is_fallback`)** | `AILog.is_fallback` | `< 1.0%` | **Warn `> 2.0%` / Crit `> 5.0%`** (5 phút liên tiếp) | Cảnh báo sự cố GPU OOM/nhiệt độ, chuẩn bị Rollback. |
+| **Số bước trung bình Agent CAAN** | `Execution Governor` | `<= 2.5 bước` | **Warn `> 3.5 bước` / Crit `> 4.0 bước`** (trần cứng `5`) | Kiểm tra API công cụ ngoại vi bị timeout lặp lại. |
+| **Tỷ lệ phản hồi tiêu cực của bác sĩ** | Nút Thumbs-down trên Web UI | `< 2.0%` | **Warn `> 5.0%` / Crit `> 10.0%`** (theo ngày) | Đánh dấu phiên bản để Human Approver xem xét Rollback. |
 
 #### Phát hiện Trôi lệch Dữ liệu (Data Drift) bằng Kiểm định Kolmogorov–Smirnov (K-S Test)
 
@@ -278,7 +284,7 @@ Ngoài 3 ASR cốt lõi ở Mục 1, Lab 6 mở rộng đặc tả chất lượ
 | Nhóm thuộc tính | Kịch bản chất lượng cụ thể | Mức ưu tiên (Importance, Difficulty) | Cơ chế kiểm soát |
 | :--- | :--- | :---: | :--- |
 | **Security** | Indirect Prompt Injection qua PDF RAG | **`(H, H)`** | Bọc thẻ `<untrusted_clinical_data>` + System Immutability |
-| **Security** | `DataAnalysisAgent` thoát hộp cát thực thi mã | **`(H, H)`** | Ephemeral Docker Sandbox (`--net=none`, `--cap-drop=ALL`) |
+| **Security** | `DataAnalysisAgent` thoát hộp cát thực thi mã | **`(H, H)`** | Ephemeral Docker Sandbox (`USER sandbox`, `--network none`, `--cap-drop=ALL`, `--cpus=0.5`, `--memory=256m`, `timeout 30s`) |
 | **Safety** | Tự ý ghi đè lịch khám/toa thuốc không qua bác sĩ | **`(H, H)`** | Mandatory HITL Two-Phase Commit |
 | **Reliability** | Lặp vô hạn do lỗi công cụ làm cạn kiệt VRAM GPU | **`(H, H)`** | `Execution Governor` (`MAX_GOVERNOR_LOOPS = 5`, `30s`) |
 | **Security** | Đọc chéo bộ nhớ trạng thái Redis giữa các ca khám | `(H, M)` | Phân vùng khóa `task:<patient_id>:<session_id>:<task_id>` |
@@ -318,7 +324,7 @@ Ngoài 3 ASR cốt lõi ở Mục 1, Lab 6 mở rộng đặc tả chất lượ
 | **DLQ (Dead-Letter Queue)** | Hàng đợi `audio_failed_dlq` trong RabbitMQ dùng để cách ly tác vụ âm thanh lỗi sau 3 lần thử lại. |
 | **Dynamic Batching** | Chiến thuật gom tối đa 4 yêu cầu trong cửa sổ tối đa `50 ms` tại `BatchScheduler` để tối ưu thông lượng GPU RTX 4090. |
 | **Execution Governor** | Bộ điều phối giới hạn cứng (`MAX_GOVERNOR_LOOPS = 5`, `8.000 tokens`, `30 s`) ngăn chặn vòng lặp vô hạn của agent. |
-| **Golden Set** | Bộ 100 câu hỏi lâm sàng chuẩn dùng để đánh giá chất lượng offline trước khi triển khai thay đổi LLMOps. |
+| **Golden Set** | Bộ 200 ca lâm sàng chuẩn dùng để đánh giá chất lượng offline trước khi triển khai thay đổi LLMOps. |
 | **HITL (Human-in-the-Loop)** | Nguyên tắc bắt buộc bác sĩ kiểm tra và xác nhận thủ công trước khi ghi dữ liệu lâm sàng vào hệ thống. |
 | **K-S Test** | Kiểm định Kolmogorov–Smirnov 2 mẫu dùng để phát hiện Data Drift giữa cửa sổ tham chiếu và dữ liệu vận hành (`p < 0.05`, `D > 0.15`). |
 | **Metadata Pre-Filtering** | Cơ chế lọc quyền (`allowed_role`, `department_id`) trực tiếp trong chỉ mục HNSW của Qdrant trước khi tính tương đồng vector. |
@@ -329,19 +335,14 @@ Ngoài 3 ASR cốt lõi ở Mục 1, Lab 6 mở rộng đặc tả chất lượ
 
 ## Phụ lục A: Kết quả Mô phỏng Kiểm định Data Drift (Kolmogorov–Smirnov)
 
-Kịch bản kiểm thử định lượng tại `LAB7/scripts/simulate_ks_drift.py` mô phỏng phân phối độ dài câu hỏi (số từ) giữa **Giai đoạn Tham chiếu (Reference, $n = 500$)** và hai kịch bản vận hành thực tế (**Normal** vs **Drifted**), áp dụng kiểm định `scipy.stats.ks_2samp`:
+Kịch bản kiểm thử định lượng tại `LAB7/scripts/simulate_ks_drift.py` (viết bằng thư viện chuẩn Python `math`, `random`, `typing`, cố định `seed=42`) mô phỏng phân phối độ dài/tín hiệu truy vấn lâm sàng giữa **Giai đoạn Tham chiếu (Baseline, $n = 120$, $\mathcal{N}(120.0, 15.0)$)** và hai kịch bản vận hành (**Stable** $\mathcal{N}(120.0, 15.0)$ vs **Shifted** $\mathcal{N}(220.0, 15.0)$, mỗi mẫu $n = 120$), áp dụng ngưỡng kép `p_value < 0.05` và `d_stat > 0.15`:
 
 ```text
-=== K-S Data Drift Simulation Output (Reference n=500, Current n=500) ===
-[Case 1: Normal Operation (No Drift)]
-  d_stat  = 0.0520  (threshold <= 0.15)
-  p_value = 0.5114  (threshold >= 0.05)
-  Status  : NO_DRIFT -> Continue runtime monitoring
-
-[Case 2: Seasonal Outbreak / Protocol Shift (Data Drift Detected)]
-  d_stat  = 0.3480  (threshold > 0.15)
-  p_value = 0.0000  (p < 1e-16 < 0.05)
-  Status  : DRIFT_DETECTED -> Trigger Qdrant re-indexing, Golden Set update & Human Approver review
+===========================================================================
+MÔ PHỎNG PHÁT HIỆN DATA DRIFT (KOLMOGOROV-SMIRNOV 2 MẪU) - LAB 7 IMRS
+===========================================================================
+[Stable Clinical Queries]  d_stat=0.0833, p_value=0.7816, drifted=False
+[Shifted Clinical Queries] d_stat=1.0000, p_value=2.313261e-54, drifted=True
 ```
 
 <!-- SV kiểm & sửa: Đã kiểm tra toàn văn không còn placeholder chưa điền, không chứa đường dẫn tuyệt đối hay ổ đĩa cục bộ, mọi đường dẫn tương đối đều trỏ tới tệp hiện hữu. -->

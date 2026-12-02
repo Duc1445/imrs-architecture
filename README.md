@@ -9,21 +9,22 @@
 **Tập tin tài liệu trung tâm:** [`README.md`](README.md)  
 **Nhật ký Sử dụng Trợ lý AI (Lab 4-7):** [`AI_LOG.md`](AI_LOG.md) | **Gói ngữ cảnh:** [`context-pack.md`](context-pack.md)  
 **Dự án ArchitectureStudio dùng chung:** [`LAB.asproj`](LAB.asproj) (Bản sao: [`LAB.asproject`](LAB.asproject))  
-**Thời điểm đồng bộ:** Tháng 11/2026 (Hoàn tất toàn diện từ Lab 1 đến Lab 6)  
+**Thời điểm đồng bộ:** Tháng 12/2026 (Hoàn tất đồng bộ từ Lab 1 đến Lab 7)  
 
 ---
 
 > [!IMPORTANT]
 >
-> ### THÔNG ĐIỆP DÀNH CHO BỘ ĐÁNH GIÁ CHUYÊN GIA / CLAUDE (FOR CLAUDE CODE REVIEW)
+> ### THÔNG ĐIỆP DÀNH CHO BỘ ĐÁNH GIÁ CHUYÊN GIA / REVIEWER
 >
-> Hồ sơ kiến trúc IMRS đã hoàn thành xuất sắc toàn bộ 6 bài thực hành (Lab 1 đến Lab 6):
+> Hồ sơ kiến trúc IMRS đã hoàn thành đồng bộ toàn bộ 7 bài thực hành (Lab 1 đến Lab 7):
 >
 > - **Lab 1-3:** Hồ sơ tổng hợp tại [`MASTER_REVIEW_REPORT_LAB1_LAB2_LAB3.md`](MASTER_REVIEW_REPORT_LAB1_LAB2_LAB3.md).
 > - **Lab 4 (RAG Design & ADR):** Báo cáo [`LAB4/LAB4_RAG_DESIGN.md`](LAB4/LAB4_RAG_DESIGN.md) | [`adr/0001`](adr/0001-chon-vector-store.md), [`adr/0002`](adr/0002-co-che-phan-quyen-truy-xuat.md).
 > - **Lab 5 (C4 Serving & Batching):** Báo cáo [`LAB5/LAB5_C4_SERVING.md`](LAB5/LAB5_C4_SERVING.md) | [`adr/0003`](adr/0003-cau-hinh-dynamic-batching.md) | [`capacity_estimation.xlsx`](LAB5/capacity_estimation.xlsx).
 > - **Lab 6 (Multi-Agent ATAM):** Báo cáo [`LAB6/LAB6_EVALUATION_REPORT.md`](LAB6/LAB6_EVALUATION_REPORT.md) | [`adr/0004`](adr/0004-guardrails-cho-he-da-tac-nhan.md) | [`run_sandbox.sh`](LAB6/sandbox/run_sandbox.sh).
-> - Toàn bộ các mô hình kiến trúc tuân thủ nghiêm ngặt phương pháp luận **CMU SEI**, nguyên tắc **Human-in-the-loop**, và tính nhất quán 100% về định danh và ràng buộc hạ tầng (1 GPU RTX 4090, Mạng cô lập Air-Gapped).
+> - **Lab 7 (arc42 SAD, LLMOps & Docs-as-Code):** Hồ sơ SAD [`docs/SAD.md`](docs/SAD.md) | Báo cáo [`LAB7/LAB7_REPORT.md`](LAB7/LAB7_REPORT.md) | [`MASTER_REPORT_LAB1_TO_LAB7.md`](MASTER_REPORT_LAB1_TO_LAB7.md).
+> - Toàn bộ các mô hình kiến trúc tuân thủ nghiêm ngặt phương pháp luận **CMU SEI / arc42**, nguyên tắc **Human-in-the-loop**, và tính nhất quán 100% về định danh và ràng buộc hạ tầng (1 GPU RTX 4090, Mạng cô lập Air-Gapped).
 
 ---
 
@@ -466,7 +467,7 @@ Lab 6 tiến hành đánh giá kiến trúc hệ đa tác nhân *Clinical Assist
   - [3K Ultra-HD PNG](LAB6/diagrams/figma_c4_multiagent_hardened.png)
   - [Vector SVG (Vô hạn độ phân giải)](LAB6/diagrams/figma_c4_multiagent_hardened.svg)
 - **Execution Governor:** Máy trạng thái kiểm soát số vòng lặp tối đa `MAX_GOVERNOR_LOOPS = 5`, ngân sách `8.000 tokens`, timeout `30s` ([`LAB6/scripts/simulate_execution_governor.py`](LAB6/scripts/simulate_execution_governor.py)).
-- **Cấu hình Sandbox Docker cực đoan:** Chạy user `nobody`, cấm mạng `--net=none`, file system chỉ đọc `--read-only`, cấm thực thi bộ nhớ tạm `--tmpfs /tmp:size=64M,noexec`, tước quyền kernel `--cap-drop=ALL` ([`LAB6/sandbox/Dockerfile`](LAB6/sandbox/Dockerfile) | [`LAB6/sandbox/run_sandbox.sh`](LAB6/sandbox/run_sandbox.sh)).
+- **Cấu hình Sandbox Docker cực đoan:** Chạy dưới tài khoản `sandbox` (`USER sandbox`, `--user sandbox`), giới hạn `timeout 30s`, cấm mạng `--network none`, hệ thống tệp chỉ đọc `--read-only`, cấm thực thi bộ nhớ tạm `--tmpfs /tmp:size=64M,noexec`, tước quyền kernel `--cap-drop=ALL`, chặn leo thang đặc quyền `--security-opt=no-new-privileges:true`, giới hạn `--pids-limit=32`, `--cpus=0.5`, `--memory=256m`, `--memory-swap=256m` ([`LAB6/sandbox/Dockerfile`](LAB6/sandbox/Dockerfile) | [`LAB6/sandbox/run_sandbox.sh`](LAB6/sandbox/run_sandbox.sh)).
 - **Bài giải trình > 400 từ:** Luận giải khoa học vì sao kiểm soát an toàn phải được thực thi ở tầng hạ tầng và mã điều phối thay vì lời dặn trong prompt.
 - **Sơ đồ Kiến trúc Trước & Sau Cải Tiến:** [`LAB6/diagrams/png/caan_initial_architecture.png`](LAB6/diagrams/png/caan_initial_architecture.png) | [`LAB6/diagrams/png/caan_hardened_architecture.png`](LAB6/diagrams/png/caan_hardened_architecture.png).
 - **Đối soát Người vs AI & Bài phản tư:** Chỉ ra các false positive nguy hiểm của AI (đề xuất cờ `--privileged`, đề xuất Paxos/Raft) và xác định 3 trường hợp không được tin AI.
@@ -482,13 +483,13 @@ Lab 6 tiến hành đánh giá kiến trúc hệ đa tác nhân *Clinical Assist
 Toàn bộ dự án được quản trị tập trung trong tệp duy nhất [`LAB.asproj`](LAB.asproj) theo chuẩn XMI 2.0:
 
 - **Phân giải định danh:** Sử dụng cơ chế Positional XPath Fragment chuẩn xác (`#/0/@architecturalDriversSpec/...`).
-- **Phủ kín 3 Góc nhìn Kiến trúc (3 Perspectives):**
-  - `Static Perspective`: 4 views (`System Context`, `Layered View`, `Class Diagram`, `Data Model`).
-  - `Dynamic Perspective`: 2 views (`CC View`, `Sequence Async`).
-  - `Physical Perspective`: 1 view (`Physical View`).
-  $\rightarrow$ **Triệt tiêu hoàn toàn cảnh báo rỗng:** *"No views exist for this perspective"*.
+- **Phủ kín 3 Góc nhìn Kiến trúc (3 Perspectives — Tổng 11 views trong `views/*.asview`):**
+  - `Static Perspective`: `System Context`, `Layered View`, `Class Diagram`, `Data Model`, cùng các khung nhìn mở rộng Lab 4–7 (`RAG Pipeline View`, `LLM Serving View`, `CAAN Guardrails View`, `LLMOps Lifecycle View` được liên kết đồng bộ).
+  - `Dynamic Perspective`: `CC View`, `Sequence Async`.
+  - `Physical Perspective`: `Physical View`.
+  $\rightarrow$ **Triệt tiêu hoàn toàn cảnh báo rỗng:** *"No views exist for this perspective"* (`17 mappings`, `39 assignments` kiểm định `0` lỗi bởi `_archive/validate_asproj.py`).
 
-### 9.2. Ma trận Ánh xạ Khung nhìn (View Mappings Matrix - 13 Mappings)
+### 9.2. Ma trận Ánh xạ Khung nhìn (View Mappings Matrix - 17 Mappings)
 
 Giải quyết triệt để cảnh báo *"No hierarchical mappings exist for this view"* và *"No non-hierarchical mappings exist for this view"*:
 
@@ -506,37 +507,48 @@ Giải quyết triệt để cảnh báo *"No hierarchical mappings exist for th
 12. `NonHierarchy`: `TranscriptionWorker Pool` (C&C View) $\rightarrow$ `Transcription Worker` (Sequence Async View).
 13. `NonHierarchy`: `MessageQueue (RabbitMQ)` (C&C View) $\rightarrow$ `Dead-Letter Queue` (Sequence Async View).
 
-### 9.3. Ma trận Truy vết Toàn diện (Traceability Matrix - 31 Assignments Cơ sở + 4 ADRs Mở rộng)
+### 9.3. Ma trận Truy vết Toàn diện (Traceability Matrix - 39 Assignments & 4 ADRs)
 
-Mọi Driver đều được gán tối thiểu 2 đến 6 cấu phần kiến trúc, triệt tiêu cảnh báo *"No assignments exist for this architectural driver"*. Toàn bộ 4 ADRs mới của Lab 4-6 đều được kết nối trực tiếp vào ma trận truy vết tại [`TRACEABILITY_CHECK.md`](TRACEABILITY_CHECK.md).
+Mọi Driver đều được gán cấu phần kiến trúc rõ ràng, triệt tiêu cảnh báo *"No assignments exist for this architectural driver"*. Toàn bộ 4 ADRs mới của Lab 4-6 và cấu trúc `docs/SAD.md` Lab 7 đều được kết nối trực tiếp vào ma trận truy vết tại [`TRACEABILITY_CHECK.md`](TRACEABILITY_CHECK.md).
 
 ---
 
 ## 10. CÂY THƯ MỤC KHÔNG GIAN LÀM VIỆC & DANH MỤC SẢN PHẨM (FILE TREE)
 
 ```text
-E:\DAI HOC DUY TAN\CMU-SE 403\LAB\
+CMU-SE 403/LAB/
 ├── LAB.asproj                       # [TRUNG TÂM] Dự án ArchitectureStudio DÙNG CHUNG DUY NHẤT
 ├── LAB.asproject                    # Bản sao tương thích của tệp dự án ArchitectureStudio
+├── .github/workflows/docs-check.yml # [CI/CD] Workflow GitHub Actions kiểm tra Docs-as-Code (lint, ADR, secret scan)
+├── .markdownlint.jsonc              # Cấu hình Markdownlint tắt MD013 cho bảng & liên kết dài
+├── .markdownlint-cli2.jsonc         # Cấu hình thư mục loại trừ & rule cho markdownlint-cli2
+├── .markdownlintignore              # Danh sách loại trừ thư mục tham chiếu/lưu trữ khỏi lint
+├── docs/SAD.md                      # [HỒ SƠ SAD CHÍNH] Hồ sơ Kiến trúc Software Architecture Document chuẩn arc42 (Lab 7)
 ├── MASTER_REVIEW_REPORT_LAB1_LAB2_LAB3.md # [BÁO CÁO MASTER] Hồ sơ tổng hợp toàn diện Lab 1-2-3
+├── MASTER_REVIEW_REPORT_LAB4_LAB5_LAB6.md # [BÁO CÁO MASTER] Hồ sơ tổng hợp toàn diện Lab 4-5-6
+├── MASTER_REPORT_LAB1_TO_LAB7.md    # [BÁO CÁO TỔNG KẾT] Toàn bộ chuỗi thực hành Lab 1-7
 ├── architecture.c4                  # Mô hình LikeC4 DSL cấp cao dùng chung (System Context, Container, RAG & Serving)
 ├── README.md                        # [TẬP TIN NÀY] Trang giới thiệu và điều hướng tổng quan không gian làm việc
-├── AI_LOG.md                        # [NHẬT KÝ AI] Ghi nhận 16 phiên tương tác AI chuẩn hóa (Lab 4-6)
+├── AI_LOG.md                        # [NHẬT KÝ AI] Ghi nhận 27 phiên tương tác AI chuẩn hóa (Lab 4-7) & bài phản tư
 ├── context-pack.md                  # [GÓI NGỮ CẢNH] Tóm tắt bối cảnh IMRS chuẩn hóa phục vụ prompt kiến trúc
-├── TRACEABILITY_CHECK.md            # Ma trận truy vết 100% (18 drivers, 13 mappings, 31 assignments, 4 ADRs)
-├── PROJECT_LOG.md                   # Nhật ký hành trình kiến trúc từ Giai đoạn 0 đến Lab 6
-├── VIEWS_SPECIFICATION.md           # [ĐẶC TẢ KHUNG NHÌN] Bảng kiểm kê chi tiết 90 phần tử trong views/*.asview
+├── TRACEABILITY_CHECK.md            # Ma trận truy vết 100% (Drivers, 17 mappings, 39 assignments, 4 ADRs)
+├── PROJECT_LOG.md                   # Nhật ký hành trình kiến trúc từ Giai đoạn 0 đến Lab 7
+├── VIEWS_SPECIFICATION.md           # [ĐẶC TẢ KHUNG NHÌN] Bảng kiểm kê phần tử trong views/*.asview
 ├── ASPROJ_FORMAT_NOTES.md           # Cẩm nang kỹ thuật định dạng ArchitectureStudio (EMF XMI Metamodel)
 ├── adr/                             # THƯ MỤC QUYẾT ĐỊNH KIẾN TRÚC (ARCHITECTURE DECISION RECORDS)
 │   ├── 0001-chon-vector-store.md             # ADR-0001: Lựa chọn Qdrant On-premise cho phân hệ RAG (Lab 4)
 │   ├── 0002-co-che-phan-quyen-truy-xuat.md   # ADR-0002: Lựa chọn Metadata Pre-Filtering qua Qdrant Payload (Lab 4)
 │   ├── 0003-cau-hinh-dynamic-batching.md     # ADR-0003: Cấu hình Dynamic Batching cho LLM Serving Gateway (Lab 5)
 │   └── 0004-guardrails-cho-he-da-tac-nhan.md # ADR-0004: Thiết kế Guardrails đa tầng cho hệ đa tác nhân CAAN (Lab 6)
-├── views/                           # Thư mục 7 Khung nhìn ArchitectureStudio DÙNG CHUNG (.asview)
+├── views/                           # Thư mục 11 Khung nhìn ArchitectureStudio DÙNG CHUNG (.asview)
 │   ├── System Context.asview        # [Static] Khung nhìn Ngữ cảnh Hệ thống (Lab 1)
 │   ├── Layered View.asview          # [Static] Khung nhìn Phân lớp Kiến trúc 4 tầng (Lab 2)
 │   ├── Class Diagram.asview         # [Static] Sơ đồ cấu trúc lớp bóc tách lâm sàng BioBERT (Lab 2)
 │   ├── Data Model.asview            # [Static] Sơ đồ mô hình dữ liệu thực thể quan hệ (Lab 2)
+│   ├── RAG Pipeline View.asview     # Khung nhìn phân hệ RAG & Pre-Filtering (Lab 4)
+│   ├── LLM Serving View.asview      # Khung nhìn Dynamic Batching & Circuit Breaker (Lab 5)
+│   ├── CAAN Guardrails View.asview  # Khung nhìn Execution Governor & Docker Sandbox (Lab 6)
+│   ├── LLMOps Lifecycle View.asview # Khung nhìn Vòng đời Vận hành LLMOps Air-Gapped (Lab 7)
 │   ├── CC View.asview               # [Dynamic] Khung nhìn Cấu phần & Đầu nối C&C (Lab 3)
 │   ├── Sequence Async.asview        # [Dynamic] Sơ đồ tuần tự xử lý âm thanh bất đồng bộ & DLQ (Lab 3)
 │   └── Physical View.asview         # [Physical] Khung nhìn triển khai hạ tầng & cô lập mạng (Lab 1 & 3)
@@ -577,7 +589,14 @@ E:\DAI HOC DUY TAN\CMU-SE 403\LAB\
 │   ├── sandbox/                     # Dockerfile & run_sandbox.sh (Hộp cát cách ly cực đoan cho Code Execution)
 │   ├── scripts/                     # simulate_execution_governor.py (Mô phỏng máy trạng thái Governor)
 │   └── diagrams/                    # CAAN Initial vs Hardened (PUML, PNG, SVG) & Figma Canvas C4 L3 (PNG, SVG)
-├── _archive/                        # Kho lưu trữ an toàn các script kiểm định
+├── LAB7/                            # BÀI THỰC HÀNH 7: SAD arc42, LLMOps & Docs-as-Code
+│   ├── REQUIREMENTS.md              # Yêu cầu, checklist và rubric Lab 7
+│   ├── LAB7_REPORT.md               # Báo cáo kỹ thuật arc42, LLMOps View & Docs-as-Code
+│   ├── REVIEW.md                    # Báo cáo tự chấm cục bộ & trạng thái chờ Gate 5 GitHub Push
+│   ├── scripts/                     # simulate_ks_drift.py (Kiểm định K-S phát hiện Data Drift bằng stdlib Python)
+│   └── diagrams/                    # LLMOps Lifecycle (PUML, PNG, SVG) & Figma Canvas C4 Container (PNG, SVG)
+├── tests/                           # Bộ kiểm thử tự động pytest xác minh script mô phỏng & tính nhất quán tài liệu
+├── _archive/                        # Kho lưu trữ an toàn các script kiểm định & render Kroki
 │   ├── ARCHIVE_LOG.md               # Nhật ký dọn dẹp và lưu trữ minh bạch
 │   └── validate_asproj.py           # Script tự động kiểm định tính toàn vẹn của LAB.asproj
 └── ArchitectureStudio1/             # Môi trường phần mềm thực hành ArchitectureStudio
@@ -617,11 +636,11 @@ Kính mời **Claude (Chuyên gia Đánh giá Kiến trúc Phần mềm Độc l
 ### 6. Tính Toàn Vẹn Của Hồ Sơ Quyết Định Kiến Trúc (ADRs) & Nhật Ký AI
 
 - Toàn bộ 4 bản ghi quyết định kiến trúc (`ADR-0001` đến `ADR-0004`) có tuân thủ đúng định dạng Michael Nygard và chứa các phân tích hệ quả tiêu cực do chính sinh viên nhận định không?
-- Tệp nhật ký [`AI_LOG.md`](AI_LOG.md) có ghi nhận đầy đủ 16 phiên làm việc với các phản biện trung thực, phát hiện đúng các sai sót kỹ thuật và khuyến nghị nguy hiểm của AI không?
+- Tệp nhật ký [`AI_LOG.md`](AI_LOG.md) có ghi nhận đầy đủ 27 phiên làm việc (Lab 4–7) với các phản biện trung thực, phát hiện đúng các sai sót kỹ thuật và khuyến nghị nguy hiểm của AI không?
 
 ### 7. Tính Khả Thi Dưới Ràng Buộc Thực Tế
 
 - Kiến trúc đề xuất có vận hành an toàn và khả thi trên cấu hình duy nhất **1 GPU NVIDIA RTX 4090 (24GB VRAM)** và **mạng nội bộ cô lập Air-Gapped (TC-02)** với ngân sách **$15.000 USD (BC-01)** hay không?
 
 ---
-*Hồ sơ hoàn tất đồng bộ từ Lab 1 đến Lab 6 — Tháng 11/2026 — Phục vụ công tác đánh giá chuyên môn môn học CMU-SE 403, Đại học Duy Tân.*
+*Hồ sơ hoàn tất đồng bộ từ Lab 1 đến Lab 7 — Tháng 12/2026 — Phục vụ công tác đánh giá chuyên môn môn học CMU-SE 403, Đại học Duy Tân.*

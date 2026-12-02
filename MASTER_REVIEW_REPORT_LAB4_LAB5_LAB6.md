@@ -189,7 +189,7 @@ Tất cả 3 script mô phỏng bằng Python chỉ dùng Standard Library đã 
   4. *Kịch bản 4:* Tự ý ghi đè lịch khám/toa thuốc thiếu Human-in-the-loop $\rightarrow$ Sensitivity $S_4$, Trade-off $T_4$, Risk $R_4$.
 - **Hạ Tầng Guardrails Thực Thi:**
   - *Execution Governor:* Chốt chặn cứng `MAX_GOVERNOR_LOOPS = 5`, token budget 8000, timeout 30s.
-  - *Docker Sandbox ([`Dockerfile`](LAB6/sandbox/Dockerfile) & [`run_sandbox.sh`](LAB6/sandbox/run_sandbox.sh)):* `--net=none`, `--read-only`, `--tmpfs /tmp:size=64M,noexec`, `--cap-drop=ALL`, `--user=65534:65534`, `--security-opt=no-new-privileges:true`.
+  - *Docker Sandbox ([`Dockerfile`](LAB6/sandbox/Dockerfile) & [`run_sandbox.sh`](LAB6/sandbox/run_sandbox.sh)):* `timeout 30s`, `USER sandbox` (`--user sandbox`), `--network none`, `--read-only`, `--tmpfs /tmp:size=64M,noexec`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--pids-limit=32`, `--cpus=0.5`, `--memory=256m`, `--memory-swap=256m`.
   - *Human-in-the-Loop:* Cam kết 2 pha, bác sĩ bắt buộc bấm xác nhận trên Web UI trước khi ghi CSDL.
   - *Bài luận giải trình (> 400 từ):* Khẳng định LLM là bộ não xác suất (Stochastic Engine), cơ chế bảo vệ tính mạng bắt buộc phải nằm ở hạ tầng và mã điều phối tất định (Deterministic Guardrails).
 - **Phản Tư Giới Hạn Của AI (> 380 từ):** Chỉ ra các lỗi nguy hiểm của AI (đề xuất cờ `--privileged`, đề xuất Paxos/Raft không cần thiết, coi nhẹ an toàn PII) và nêu 3 nguyên tắc khi nào không được tin AI.

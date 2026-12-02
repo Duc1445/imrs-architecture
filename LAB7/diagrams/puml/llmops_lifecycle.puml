@@ -13,7 +13,7 @@ System_Boundary(imrs_llmops, "Phân hệ Vận hành LLMOps IMRS [100% Air-Gappe
   ContainerDb(vector_db, "Vector Store Database", "Qdrant 1.9 (Rust On-Premise)", "Lưu trữ chỉ mục vector 768 chiều cho phác đồ y khoa và metadata phân quyền.")
   ContainerDb(audit_db, "Audit & Feedback Store", "PostgreSQL 16", "Lưu nhật ký ai_audit_logs, phản hồi bác sĩ và lịch sử cấu hình prompt/model.")
   Container(telemetry, "Telemetry & Alerting", "Prometheus, Grafana, Loki", "Thu thập chỉ số TTFT, p95 latency, tỷ lệ fallback, số bước agent và phát cảnh báo.")
-  Container(drift_job, "Data Drift Detector", "Python, SciPy K-S Test", "Chạy kiểm định Kolmogorov-Smirnov so sánh phân phối độ dài và chủ đề câu hỏi.")
+  Container(drift_job, "Data Drift Detector", "Python Stdlib K-S Test", "Chạy kiểm định Kolmogorov-Smirnov so sánh phân phối độ dài và chủ đề câu hỏi.")
   Container(feedback_loop, "Retrain & Reindex Pipeline", "Python Batch, Prefect On-Prem", "Tổng hợp ca suy giảm, bổ sung Golden Set, tái chỉ mục Qdrant và kích hoạt đánh giá lại.")
 }
 

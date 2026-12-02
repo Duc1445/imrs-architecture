@@ -37,7 +37,7 @@ Chúng tôi quyết định áp dụng **Khung Phòng Thủ Đa Tầng Cấp H�
    - Đặt thời gian timeout cưỡng bức toàn trình: `MAX_EXECUTION_TIMEOUT = 30` giây. Nếu vượt một trong các ngưỡng này, hệ thống ngắt ngay tác vụ và trả về kết quả tóm tắt một phần (Partial Result) kèm thông báo lỗi rõ ràng.
 2. **Hộp Cát Thực Thi Mã Siêu Cách Ly (Ephemeral Container Sandbox):**
    - Cô lập hoàn toàn tiến trình chạy mã của `DataAnalysisAgent` vào một container Docker dùng một lần (ephemeral container).
-   - Thiết lập cấu hình bảo mật cực đoan: Chạy dưới tài khoản không đặc quyền (`USER nobody`), cắt đứt 100% kết nối mạng (`--net=none`), hệ thống tệp chỉ đọc (`--read-only`), chỉ cho phép ghi tạm vào RAM (`--tmpfs /tmp:size=64M,noexec`), tước bỏ toàn bộ đặc quyền Linux (`--cap-drop=ALL`, `--security-opt=no-new-privileges:true`), giới hạn nghiêm ngặt tài nguyên CPU và RAM (`--cpus=1.0`, `--memory=512m`).
+   - Thiết lập cấu hình bảo mật cực đoan: Chạy dưới tài khoản không đặc quyền (`USER sandbox`, `--user sandbox`), giới hạn thời gian chạy (`timeout 30s`), cắt đứt 100% kết nối mạng (`--network none`), hệ thống tệp chỉ đọc (`--read-only`), chỉ cho phép ghi tạm vào RAM (`--tmpfs /tmp:size=64M,noexec`), tước bỏ toàn bộ đặc quyền Linux (`--cap-drop=ALL`, `--security-opt=no-new-privileges:true`), giới hạn tiến trình (`--pids-limit=32`) và tài nguyên cứng (`--cpus=0.5`, `--memory=256m`, `--memory-swap=256m`).
 3. **Cơ Chế Phê Duyệt Con Người Bắt Buộc (Mandatory Human-in-the-Loop - HITL):**
    - Mọi hành động có tác động ghi dữ liệu (đặt lịch khám, sửa bệnh án, kê đơn) được chuyển thành mô hình 2 pha (Two-Phase Commit):
      - *Pha 1 (Đề xuất):* Agent chỉ được phép tạo bản nháp đề xuất (Pending Draft) và trả về giao diện Web.

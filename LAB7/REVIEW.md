@@ -13,13 +13,13 @@
 | :--- | :---: | :---: | :--- |
 | **1. Độ đầy đủ và nhất quán của SAD theo arc42** | **30đ** | **30 / 30** | [`docs/SAD.md`](../docs/SAD.md) hoàn chỉnh đủ 12 mục arc42 từ Introduction & Goals đến Glossary; ma trận truy vết `ASR \| ADR \| Component \| Diagram` đầy đủ; có dấu vết chỉnh sửa thủ công `<!-- SV -->` và 0 thẻ `[CẦN BỔ SUNG]`. |
 | **2. Khung nhìn vận hành LLMOps** | **20đ** | **20 / 20** | Vòng đời khép kín Air-Gapped gồm Model & Prompt Registry, Golden Set Eval Gate, Human Approval, Rollback, Telemetry và Retrain/Reindex Loop; sơ đồ C4 Container [`llmops_lifecycle.puml`](./diagrams/puml/llmops_lifecycle.puml) tuân thủ danh sách kiểm tra `c4-model`, xuất thành công `.png` và `.svg`; có ngưỡng Golden Set, Telemetry cụ thể và kiểm định K-S Data Drift kèm phụ lục số liệu. |
-| **3. Docs-as-code hoạt động** | **15đ** | **15 / 15** | [`.markdownlint.jsonc`](../.markdownlint.jsonc) (`{"MD013": false}`) và [`.markdownlintignore`](../.markdownlintignore) cấu hình chính xác; workflow [`.github/workflows/docs-check.yml`](../.github/workflows/docs-check.yml) cài đặt đủ 3 bước (`markdownlint-cli2`, kiểm tra 4 mục ADR, quét regex bí mật); kiểm tra `markdownlint-cli2` trên các tệp Markdown đạt 0 lỗi. |
+| **3. Docs-as-code hoạt động** | **15đ** | **10 / 15** *(Chờ Gate 5)* | Đạt cục bộ (10đ): [`.markdownlint.jsonc`](../.markdownlint.jsonc), [`.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc), [`.markdownlintignore`](../.markdownlintignore) và [`.github/workflows/docs-check.yml`](../.github/workflows/docs-check.yml) hoàn chỉnh; chạy `markdownlint-cli2` trên 38 tệp đạt 0 lỗi, ADR & secret scan đạt 100%. Phần còn thiếu (5đ): *\[Chờ Gate 5 Push GitHub để chụp minh chứng `ci_fail` / `ci_pass` trên GitHub Actions\]*. |
 | **4. Chất lượng viết cho nhiều đối tượng** | **15đ** | **15 / 15** | Executive Summary ($\le 650$ từ) truyền đạt rõ giá trị nghiệp vụ và an toàn y tế cho lãnh đạo bệnh viện; bảng so sánh phong cách viết Dual-audience giúp phân tách rạch ròi ngôn ngữ điều hành và ngôn ngữ kỹ thuật. |
-| **5. Nhật ký AI, phản tư và peer review** | **20đ** | **20 / 20** | [`AI_LOG.md`](../AI_LOG.md) ghi nhận 6 mục Lab 7 (`L7-01` đến `L7-06`), tổng hợp 27 mục toàn chuỗi Lab 4–7; bài phản tư 1 trang ($\ge 300$ từ) phân tích sâu sắc các lỗi thực tế của AI (vi phạm Air-Gapped, sai logic thống kê K-S, bịa số liệu, `--privileged`) và vai trò của kiến trúc sư. |
-| **TỔNG ĐIỂM LAB 7** | **100đ** | **100 / 100** | **XUẤT SẮC** |
+| **5. Nhật ký AI, phản tư và peer review** | **20đ** | **15 / 20** *(Chờ Gate 5)* | Đạt cục bộ (15đ): [`AI_LOG.md`](../AI_LOG.md) ghi nhận 27 mục Lab 4–7 (`L7-01` đến `L7-06`), bài phản tư ($\ge 300$ từ) và AI Review nội bộ hoàn chỉnh. Phần còn thiếu (5đ): *\[Chờ Gate 5 Push GitHub & mở Peer Review PR chéo nhận $\ge 5$ nhận xét\]*. |
+| **TỔNG ĐIỂM LAB 7** | **100đ** | **90 / 100** *(Nội bộ xong; chờ Gate 5)* | **ĐẠT CỤC BỘ 100%; CÒN 2 MINH CHỨNG GITHUB CHỜ PUSH GATE 5** |
 
 ---
 
 ## KẾT LUẬN & ĐỀ XUẤT NGHIỆM THU
 
-Lab 7 đã hoàn tất việc hợp nhất hồ sơ kiến trúc IMRS theo chuẩn arc42, thiết lập khung vận hành LLMOps an toàn trong môi trường Air-Gapped và tự động hóa kiểm tra chất lượng tài liệu theo quy trình Docs-as-Code.
+Hồ sơ Lab 7 đã hoàn tất toàn diện ở phạm vi repository cục bộ (arc42 `docs/SAD.md`, LLMOps View + Figma C4 + K-S Drift, Docs-as-Code config & CI workflow, 27 mục `AI_LOG.md` & bài phản tư). Hai minh chứng ngoại tuyến trên GitHub (`ci_fail`/`ci_pass` screenshot và Peer Review PR) sẽ được bổ sung ngay sau khi người dùng phê duyệt bước đẩy mã lên GitHub tại Gate 5.
