@@ -35,7 +35,7 @@ timeout 30s docker run --rm \
 #    -> CHỐNG: Ghi đè mã độc, cài đặt backdoor hoặc sửa đổi tệp hệ thống.
 # 4. --tmpfs /tmp:size=64M,noexec: Chỉ cho phép ghi tạm tối đa 64MB vào bộ nhớ RAM, cấm thực thi (noexec).
 #    -> CHỐNG: Tải mã nhị phân độc hại về /tmp rồi kích hoạt thực thi.
-# 5. --cpus="1.0" & --memory="512m": Giới hạn cứng tài nguyên tính toán và bộ nhớ RAM.
+# 5. --cpus="0.5" & --memory="256m": Giới hạn cứng tài nguyên tính toán và bộ nhớ RAM.
 #    -> CHỐNG: Tấn công từ chối dịch vụ (DoS / Fork Bomb / Cạn kiệt RAM máy chủ).
 # 6. --pids-limit=32: Giới hạn tối đa 32 tiến trình con đồng thời.
 #    -> CHỐNG: Fork bomb làm treo toàn bộ máy chủ backend.
@@ -43,6 +43,6 @@ timeout 30s docker run --rm \
 #    -> CHỐNG: Lợi dụng các lỗ hổng setuid/setgid để chiếm quyền root.
 # 8. --cap-drop=ALL: Tước bỏ toàn bộ Linux Capabilities của kernel (chặn chroot, ptrace, raw socket...).
 #    -> CHỐNG: Thoát hộp cát container (Container Escape).
-# 9. --user=65534:65534: Chạy dưới định danh UID/GID của tài khoản "nobody".
+# 9. --user=sandbox: Chạy dưới định danh non-root của tài khoản "sandbox".
 # 10. -v "$SCRIPT_PATH":/app/script.py:ro: Chỉ mount duy nhất tệp kịch bản cần chạy ở chế độ CHỈ ĐỌC (ro).
 # ==============================================================================
