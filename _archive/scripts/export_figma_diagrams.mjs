@@ -50,6 +50,12 @@ const targets = [
     name: 'Lab 6 (CAAN Multi-Agent Hardened Architecture)',
     pngPath: 'LAB6/diagrams/figma_c4_multiagent_hardened.png',
     svgPath: 'LAB6/diagrams/figma_c4_multiagent_hardened.svg'
+  },
+  {
+    nodeId: '69:14',
+    name: 'Lab 7 (LLMOps Closed-Loop Architecture)',
+    pngPath: 'LAB7/diagrams/figma_c4_llmops.png',
+    svgPath: 'LAB7/diagrams/figma_c4_llmops.svg'
   }
 ];
 
@@ -58,6 +64,8 @@ async function main() {
 
   for (const t of targets) {
     console.log(`Đang xuất ảnh cho: ${t.name} (Node ID: ${t.nodeId})...`);
+    fs.mkdirSync(path.dirname(t.pngPath), { recursive: true });
+    fs.mkdirSync(path.dirname(t.svgPath), { recursive: true });
 
     // 1. Export PNG (scale 1.5 for crisp 3K resolution)
     const pngRes = await callFigma("export_image", { id: t.nodeId, format: "png", scale: 1.5 });
@@ -70,21 +78,14 @@ async function main() {
       console.error(`✗ Lỗi xuất PNG cho ${t.name}:`, pngRes);
     }
 
-    // 2. Export SVG (vector quality)
-    let svgRes = await callFigma("export_image", { id: t.nodeId, format: "svg" });
-    if (svgRes && svgRes.data && svgRes.data.base64) {
-      const svgBuf = Buffer.from(svgRes.data.base64, 'base64');
-      fs.writeFileSync(t.svgPath, svgBuf);
-      console.log(`✓ Đã lưu SVG: ${t.svgPath} (${(svgBuf.length / 1024).toFixed(1)} KB)`);
+    // 2. Export SVG (must use export_svg to get real XML <svg> markup)
+    const svgRes = await callFigma("export_svg", { id: t.nodeId });
+    const svgContent = svgRes && svgRes.data ? (svgRes.data.svg || (typeof svgRes.data === 'string' ? svgRes.data : null)) : null;
+    if (svgContent && (svgContent.trimStart().startsWith('<?xml') || svgContent.trimStart().startsWith('<svg'))) {
+      fs.writeFileSync(t.svgPath, svgContent, 'utf8');
+      console.log(`✓ Đã lưu SVG: ${t.svgPath} (${(Buffer.byteLength(svgContent, 'utf8') / 1024).toFixed(1)} KB)`);
     } else {
-      svgRes = await callFigma("export_svg", { id: t.nodeId });
-      if (svgRes && svgRes.data && (svgRes.data.svg || typeof svgRes.data === 'string')) {
-        const svgContent = svgRes.data.svg || svgRes.data;
-        fs.writeFileSync(t.svgPath, svgContent, 'utf8');
-        console.log(`✓ Đã lưu SVG: ${t.svgPath}`);
-      } else {
-        console.error(`✗ Lỗi xuất SVG cho ${t.name}:`, svgRes);
-      }
+      console.error(`✗ Lỗi xuất SVG cho ${t.name}:`, svgRes);
     }
   }
 
