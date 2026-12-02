@@ -9,8 +9,9 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# Tước bỏ quyền root: Chuyển sang tài khoản không đặc quyền "nobody" (UID 65534)
-USER nobody:nobody
+# Tước bỏ quyền root: Tạo và chuyển sang tài khoản không đặc quyền "sandbox"
+RUN addgroup -S sandbox && adduser -S -G sandbox sandbox
+USER sandbox
 
 # Điểm khởi chạy mặc định: Chỉ cho phép thực thi thông dịch viên Python
 ENTRYPOINT ["python"]

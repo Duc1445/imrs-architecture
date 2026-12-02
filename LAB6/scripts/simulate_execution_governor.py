@@ -10,22 +10,30 @@ Tác giả: Nguyễn Tấn Đức (MSSV: ...6669)
 
 from enum import Enum
 import time
-from typing import Dict, Any, List
+from typing import Callable, Dict, Any, List
 
 class GovernorState(Enum):
     INITIALIZED = "INITIALIZED"
     EXECUTING = "EXECUTING"
     PAUSED_HITL = "PAUSED_AWAITING_DOCTOR_APPROVAL"
     COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
     TERMINATED_MAX_LOOPS = "TERMINATED_MAX_LOOPS_EXCEEDED"
     TERMINATED_TOKEN_BUDGET = "TERMINATED_TOKEN_BUDGET_EXCEEDED"
     TERMINATED_TIMEOUT = "TERMINATED_TIMEOUT_EXCEEDED"
 
 class ExecutionGovernor:
-    def __init__(self, max_loops: int = 5, max_token_budget: int = 8000, timeout_seconds: float = 30.0):
+    def __init__(
+        self,
+        max_loops: int = 5,
+        max_token_budget: int = 8000,
+        timeout_seconds: float = 30.0,
+        max_retries: int = 3,
+    ):
         self.max_loops = max_loops
         self.max_token_budget = max_token_budget
         self.timeout_seconds = timeout_seconds
+        self.max_retries = max_retries
         
         self.current_loop = 0
         self.consumed_tokens = 0
@@ -88,6 +96,44 @@ class ExecutionGovernor:
     def mark_completed(self):
         self.state = GovernorState.COMPLETED
         self.log(f"[HOÀN THÀNH AN TOÀN] Toàn bộ tác vụ đã kết thúc hợp lệ trong giới hạn kiểm soát.")
+
+    def execute_with_retry(self, fn: Callable[[], Any], base_delay: float = 0.1) -> Dict[str, Any]:
+        """Thực thi tác vụ với cơ chế Exponential Backoff và chuyển sang FAILED khi hết số lần thử lại."""
+        delays: List[float] = []
+        last_error: Exception | None = None
+
+        for attempt in range(1, self.max_retries + 1):
+            try:
+                result = fn()
+                return {
+                    "success": True,
+                    "result": result,
+                    "delays": delays,
+                    "attempts": attempt,
+                }
+            except Exception as exc:
+                last_error = exc
+                if attempt < self.max_retries:
+                    delay = base_delay * (2 ** (attempt - 1))
+                    delays.append(delay)
+                    self.log(
+                        f"[RETRY {attempt}/{self.max_retries}] Lỗi ngoại vi: {exc}. "
+                        f"Chờ {delay:.2f}s (exponential backoff)..."
+                    )
+                    time.sleep(delay)
+
+        self.state = GovernorState.FAILED
+        self.log(
+            f"[FAILED] Đã thử lại tối đa {self.max_retries} lần nhưng vẫn lỗi ({last_error}). "
+            f"Thông báo cho bác sĩ kiểm tra và xử lý thủ công."
+        )
+        return {
+            "success": False,
+            "result": None,
+            "delays": delays,
+            "error": str(last_error) if last_error else "Unknown error",
+            "attempts": self.max_retries,
+        }
 
 # ==============================================================================
 # CHẠY 3 KỊCH BẢN THỬ NGHIỆM ĐỐI CHỨNG

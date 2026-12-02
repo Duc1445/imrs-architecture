@@ -8,10 +8,11 @@ Môn học: CMU-SE 403 - Lab 5 (IMRS System)
 Tác giả: Nguyễn Tấn Đức (MSSV: ...6669)
 """
 
+import argparse
 import asyncio
 import time
 import random
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import statistics
 
 # Tham số cấu hình thử nghiệm
@@ -97,13 +98,19 @@ class DynamicBatcherSimulator:
         await self.queue.put(req)
         await req.event.wait()
 
-async def run_simulation(max_batch_size: int, max_wait_ms: float, scenario_name: str):
+async def run_simulation(
+    max_batch_size: int,
+    max_wait_ms: float,
+    scenario_name: str,
+    seed: int | None = 42,
+):
     print(f"\n" + "-" * 75)
     print(f"KỊCH BẢN: {scenario_name}")
-    print(f"Cấu hình: MAX_BATCH_SIZE = {max_batch_size} | MAX_WAIT_TIME = {max_wait_ms} ms")
+    print(f"Cấu hình: MAX_BATCH_SIZE = {max_batch_size} | MAX_WAIT_TIME = {max_wait_ms} ms | SEED = {seed}")
     print(f"Tải đến: {ARRIVAL_RATE} req/s ({NUM_REQUESTS} yêu cầu thử nghiệm)")
     print("-" * 75)
 
+    rng = random.Random(seed)
     simulator = DynamicBatcherSimulator(max_batch_size, max_wait_ms)
     worker_task = asyncio.create_task(simulator.worker_loop())
 
@@ -116,7 +123,7 @@ async def run_simulation(max_batch_size: int, max_wait_ms: float, scenario_name:
             requests.append(req)
             asyncio.create_task(simulator.submit_request(req))
             # Khoảng cách giữa 2 yêu cầu theo phân phối Poisson xấp xỉ
-            delay = random.expovariate(ARRIVAL_RATE)
+            delay = rng.expovariate(ARRIVAL_RATE)
             await asyncio.sleep(delay)
 
     await client_producer()
@@ -148,6 +155,17 @@ async def run_simulation(max_batch_size: int, max_wait_ms: float, scenario_name:
     print(f"  • Thỏa mãn ASR-PERF-01 (TTFT <= 1.5s): {'ĐẠT XUẤT SẮC' if p95_latency <= 1500 else 'KHÔNG ĐẠT (VI PHẠM)'}")
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Mô phỏng Dynamic Batching cho LLM Serving Gateway (Lab 5 IMRS)."
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Random seed cho kết quả mô phỏng lặp lại được (mặc định: 42).",
+    )
+    args = parser.parse_args()
+
     print("=" * 75)
     print("MÔ PHỎNG HIỆU NĂNG THỜI GIAN THỰC: DYNAMIC BATCHING CHO LLM SERVING")
     print("Môn học: CMU-SE 403 - Lab 5 (IMRS System)")
@@ -155,10 +173,10 @@ if __name__ == "__main__":
 
     async def main():
         # Kịch bản 1: Không gom lô (Batch 1, tức thì)
-        await run_simulation(max_batch_size=1, max_wait_ms=0, scenario_name="Không gom lô (Batch 1 - Nguy cơ quá tải)")
+        await run_simulation(max_batch_size=1, max_wait_ms=0, scenario_name="Không gom lô (Batch 1 - Nguy cơ quá tải)", seed=args.seed)
         # Kịch bản 2: Gom lô chuẩn IMRS (Batch 4, MAX_WAIT = 50ms)
-        await run_simulation(max_batch_size=4, max_wait_ms=50, scenario_name="Chuẩn kiến trúc IMRS (Batch 4, MAX_WAIT = 50ms)")
+        await run_simulation(max_batch_size=4, max_wait_ms=50, scenario_name="Chuẩn kiến trúc IMRS (Batch 4, MAX_WAIT = 50ms)", seed=args.seed)
         # Kịch bản 3: Gom lô lớn (Batch 8, MAX_WAIT = 500ms)
-        await run_simulation(max_batch_size=8, max_wait_ms=500, scenario_name="Gom lô lớn (Batch 8, MAX_WAIT = 500ms - Đánh đổi độ trễ)")
+        await run_simulation(max_batch_size=8, max_wait_ms=500, scenario_name="Gom lô lớn (Batch 8, MAX_WAIT = 500ms - Đánh đổi độ trễ)", seed=args.seed)
 
     asyncio.run(main())

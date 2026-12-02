@@ -11,18 +11,17 @@ if [ -z "$SCRIPT_PATH" ]; then
 fi
 
 # LỆNH THỰC THI CHUẨN BẢO MẬT HẠ TẦNG (SEI SECURITY HARDENING)
-docker run --rm \
+timeout 30s docker run --rm \
     --name "imrs_sandbox_$(date +%s%N)" \
-    --net=none \
+    --network none \
     --read-only \
     --tmpfs /tmp:size=64M,noexec \
-    --cpus="1.0" \
-    --memory="512m" \
-    --memory-swap="512m" \
+    --cpus=0.5 \
+    --memory=256m \
+    --memory-swap=256m \
     --pids-limit=32 \
     --security-opt=no-new-privileges:true \
     --cap-drop=ALL \
-    --user=65534:65534 \
     -v "$SCRIPT_PATH":/app/script.py:ro \
     imrs-python-sandbox:latest /app/script.py
 
