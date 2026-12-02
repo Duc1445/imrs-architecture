@@ -1,0 +1,22 @@
+# Large local Eclipse runtime (kept on disk for local ArchitectureStudio use)
+ArchitectureStudio1/
+
+# Git worktrees, Python caches, and temporary verification logs
+.worktrees/
+worktrees/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+evidence/
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
